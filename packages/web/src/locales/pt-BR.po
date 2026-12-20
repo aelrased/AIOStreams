@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-16 20:39+0100\n"
-"PO-Revision-Date: 2026-12-20 21:52+0000\n"
+"PO-Revision-Date: 2026-12-21 18:23+0000\n"
 "Last-Translator: Prokyro <prokyro@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/aiostreams/web-app/pt_BR/>\n"
 "Language: pt-BR\n"
@@ -971,7 +971,7 @@ msgstr "Navegação"
 
 #: src/lib/streams/index.ts
 msgid "Buffering"
-msgstr "Buffering"
+msgstr "Preenchendo o buffer"
 
 #: src/lib/playback/player-choice.ts
 msgid "Built-in mpv"
@@ -2364,7 +2364,7 @@ msgstr "Aberturas"
 
 #: src/features/party/in-party.tsx
 msgid "Invite"
-msgstr "Convidar"
+msgstr "Convite"
 
 #: src/features/party/not-in-party.tsx
 msgid "Invite code or link"
@@ -2408,7 +2408,7 @@ msgstr "Entrar na sessão"
 
 #: src/features/party/not-in-party.tsx
 msgid "Joining leaves the party you're in."
-msgstr "Ao entrar, você sairá da sessão em que está."
+msgstr "Ao entrar, você sairá da sessão atual."
 
 #: src/features/party/in-party.tsx
 msgid "Joining the party…"
@@ -2440,15 +2440,15 @@ msgstr "Sincronização da sessão"
 
 #: src/app/settings/player.tsx
 msgid "Keeps the sound going with the screen off, or when you leave the app."
-msgstr "Mantém o áudio em reprodução quando a tela está desligada ou quando você sai do app."
+msgstr "O áudio continua tocando quando você apaga a tela ou sai do app."
 
 #: src/app/settings/player.tsx
 msgid "Keeps the sound going with the screen off, or when you leave without picture-in-picture."
-msgstr "Mantém o áudio em reprodução com a tela desligada ou ao sair do app sem usar o modo picture-in-picture (PiP)."
+msgstr "O áudio continua tocando quando você apaga a tela ou sai do app sem usar o modo PiP."
 
 #: src/app/settings/player.tsx
 msgid "Keeps the video playing in a small window when you leave the app."
-msgstr "Mantém o vídeo em reprodução em uma janela pequena quando você sai do app."
+msgstr "O vídeo continua em uma pequena janela quando você sai do app."
 
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/settings-card.tsx
@@ -2532,7 +2532,7 @@ msgstr "Se não selecionar nada, os pôsteres aparecem sem texto abaixo. Mesmo s
 
 #: src/features/player/options.tsx
 msgid "Less dialogue boost"
-msgstr "Reduzir destaque dos diálogos"
+msgstr "Reduzir o realce dos diálogos"
 
 #: src/features/party/in-party.tsx
 msgid "Let new people join"
@@ -2749,7 +2749,7 @@ msgstr "Mais"
 
 #: src/features/party/chat.tsx
 msgid "More can be sent once the party is back."
-msgstr "Mais conteúdo poderá ser enviado quando a sessão em grupo for retomada."
+msgstr "Aguarde a reconexão para enviar mais mensagens."
 
 #: src/features/player/options.tsx
 msgid "More dialogue boost"
@@ -2974,7 +2974,7 @@ msgstr "Nenhum outro dispositivo está disponível. Abra o aplicativo em outro d
 
 #: src/lib/party/party.ts
 msgid "No party has that code on {relay}."
-msgstr "Nenhuma sessão em grupo possui esse código em {relay}."
+msgstr "Não há sessão com esse código em {relay}."
 
 #: src/lib/streams/index.ts
 msgid "No peer has the part being played"
@@ -3014,7 +3014,7 @@ msgstr "Não foi possível conectar a nenhum servidor Usenet"
 
 #: src/lib/party/follow.ts
 msgid "No version of {title} plays here."
-msgstr "Não é possível reproduzir nenhuma versão de {title} aqui."
+msgstr "Nenhuma versão de {title} pode ser reproduzida aqui."
 
 #: src/app/downloads/page.tsx
 msgid "No version was found to match. Pick one."
@@ -3139,7 +3139,7 @@ msgstr "Você ainda não assistiu a nenhum título."
 
 #: src/features/party/in-party.tsx
 msgid "Nothing yet. Anything anyone plays now plays for everyone."
-msgstr "Ainda não há nada. A partir de agora, tudo o que alguém reproduzir será exibido para todos."
+msgstr "Nada por enquanto. Quando alguém iniciar um vídeo, todos assistirão juntos."
 
 #: src/app.tsx
 msgid "Notifications"
@@ -3193,7 +3193,7 @@ msgstr "Mesmo com esta opção desativada, o trailer terá som ao ser aberto."
 
 #: src/features/party/in-party.tsx
 msgid "Off, the video jumps instead."
-msgstr "Desativado — o vídeo passa a dar pequenos saltos."
+msgstr "Com a opção desativada, o vídeo avança ou retrocede."
 
 #: src/components/shell/new-app-notice.tsx src/components/shell/usage-stats.tsx
 msgid "OK"
@@ -3553,7 +3553,7 @@ msgstr "Escolha uma cor"
 
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Pick a slot, then what goes in it."
-msgstr "Escolha uma posição e depois selecione o emoji que ficará nela."
+msgstr "Escolha uma posição e depois um emoji."
 
 #: src/app/downloads/page.tsx
 msgid "Pick a version"
@@ -3820,11 +3820,11 @@ msgstr "Playlists"
 
 #: src/features/party/not-in-party.tsx
 msgid "Plays <0>{title}</0> for everyone who joins."
-msgstr "O título <0>{title}</0> será reproduzido para todos que entrarem na sessão."
+msgstr "Reproduz <0>{title}</0> para todos que entrarem na sessão."
 
 #: src/app/settings/playback.tsx
 msgid "Plays a little faster or slower to catch up with the party. Off, the video jumps instead."
-msgstr "O vídeo acelera ou desacelera um pouco para acompanhar a sessão. Se a opção estiver desativada, ele salta para ajustar a sincronização."
+msgstr "O vídeo acelera ou desacelera um pouco para acompanhar o grupo. Com a opção desativada, ele avança ou retrocede."
 
 #: src/app/settings/player.tsx
 msgid "Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision."
@@ -4503,7 +4503,7 @@ msgstr "Envia o áudio Dolby e DTS para seu receptor como está. Ative somente s
 
 #: src/features/party/chat.tsx
 msgid "Sends once the party is back"
-msgstr "Envia quando a sessão voltar"
+msgstr "Será enviada quando a conexão voltar"
 
 #: src/app/settings/apps.tsx
 msgid "Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it."
@@ -5211,15 +5211,15 @@ msgstr "Expressão regular inválida."
 
 #: src/lib/party/party.ts
 msgid "That party has ended."
-msgstr "Aquela sessão foi encerrada."
+msgstr "Essa sessão já terminou."
 
 #: src/lib/party/party.ts
 msgid "That party is full."
-msgstr "Aquela sessão está cheia."
+msgstr "Essa sessão está cheia."
 
 #: src/lib/party/party.ts
 msgid "That party is not letting anyone new in."
-msgstr "Aquela sessão não está aceitando novos participantes."
+msgstr "Essa sessão não aceita novos participantes."
 
 #: src/features/versions/version-list.tsx
 msgid "That pattern is not a valid regular expression."
@@ -5227,7 +5227,7 @@ msgstr "Expressão regular inválida."
 
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
-msgstr "Aquele Relay não permite sua entrada."
+msgstr "O servidor de retransmissão negou seu acesso."
 
 #: src/lib/party/party.ts
 msgid "That relay is too busy for another party."
