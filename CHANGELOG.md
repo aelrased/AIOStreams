@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.40.0](https://github.com/Viren070/AIOStreams/compare/v2.39.2...v2.40.0) (2026-12-21)
+
+
+### Features
+
+* **presets:** add IlCorsaroViola ([#2101](https://github.com/Viren070/AIOStreams/issues/2101)) ([da43479](https://github.com/Viren070/AIOStreams/commit/da4347984501f7f32ce40e8e7ebaef008dcb1c54))
+
+
+### Bug Fixes
+
+* **http:** update impersonate to v0.1.3 ([cf3a0f4](https://github.com/Viren070/AIOStreams/commit/cf3a0f4e125f1cf519f0e695b41dd7237256c858))
+* **jellyfin:** prefer the user's languages among flagged subtitles in Default mode ([041124b](https://github.com/Viren070/AIOStreams/commit/041124bd3385f2150e2f44ed21cd60dddd412d00))
+
+
+### Performance Improvements
+
+* **ui:** slide the tabs marker with element.animate ([598c0dd](https://github.com/Viren070/AIOStreams/commit/598c0dda193570e38ab8ed068d5fa56e9ac8e1a5))
+
 ## [2.39.2](https://github.com/Viren070/AIOStreams/compare/v2.39.1...v2.39.2) (2026-12-15)
 
 
