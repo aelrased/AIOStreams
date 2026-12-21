@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-16 20:39+0100\n"
-"PO-Revision-Date: 2026-12-20 15:54+0000\n"
+"PO-Revision-Date: 2026-12-22 18:52+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 <bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/aiostreams/web-app/sv/>\n"
 "Language: sv\n"
@@ -2493,7 +2493,7 @@ msgstr "Stor"
 
 #: src/app/settings/interface.tsx
 msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
-msgstr ""
+msgstr "Större, för att kunna läsas från andra sidan rummet och för användning när man rör sig i rummet med en fjärrkontroll eller handkontroll. Funktionen används automatiskt på tv-apparater och spelkonsoler. Appen laddas om för att växla till detta läge."
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
@@ -3208,9 +3208,8 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "Äldre poster väntar på servern i stället. Utan anslutning visas allt som sparats."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
-msgstr "Öppna"
+msgstr "På"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -5842,9 +5841,8 @@ msgid "Turns it on or off for what is playing."
 msgstr "Slår på eller av funktionen för det som spelas upp."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
-msgstr "Avsnittslayout"
+msgstr "TV layout"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
