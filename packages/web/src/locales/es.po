@@ -697,8 +697,8 @@ msgstr "Siempre mostrar subtítulos, en tu idioma cuando la versión los tiene."
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "La pista de audio que elijas al ver una serie determina el idioma para el resto de sus episodios. Si seleccionas una opción distinta esa elección previa dejará de tenerse en cuenta."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android app"
 
@@ -1602,6 +1602,7 @@ msgid "Desert"
 msgstr "Desierto"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "App de escritorio"
 
@@ -2521,6 +2522,10 @@ msgstr "Idioma y salida"
 msgid "Large"
 msgstr "Grande"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2579,7 +2584,7 @@ msgstr "Permite que el decodificador del televisor mantenga sincronizados por s�
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Permite que el decodificador del televisor mantenga sincronizados por sí mismo la imagen y el sonido, lo que, en algunos televisores, hace que la reproducción de contenido 4K y HDR sea más fluida. Desactiva esta opción si el video presenta tirones o se queda en negro."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3218,9 +3223,10 @@ msgstr ""
 msgid "Ocean"
 msgstr "Océano"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Desactivado"
 
@@ -3243,6 +3249,11 @@ msgstr "OK"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Los más antiguos, en cambio, esperan al servidor. Si no hay conexión, se muestra todo lo que está guardado."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Abrir"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4357,7 +4368,7 @@ msgstr "Duración"
 msgid "S{s}E{e}"
 msgstr "T{s}E{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5916,6 +5927,11 @@ msgstr "Desactivarlo también lo borra."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "Activa o desactiva para lo que se está reproduciendo."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Disposición de los episodios"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

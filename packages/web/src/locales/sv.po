@@ -687,8 +687,8 @@ msgstr "Visar alltid undertexter, på ditt språk om det finns tillgängligt i v
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Om du väljer ett ljudspår medan du tittar på en serie används samma språk även för seriens övriga avsnitt. Om du väljer det spår som inställningarna ovan normalt skulle använda tas ditt manuella språkval bort."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android app"
 
@@ -1581,6 +1581,7 @@ msgid "Desert"
 msgstr "Öken"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Skrivbordsappen"
 
@@ -2492,6 +2493,10 @@ msgstr "Språk och utmatning"
 msgid "Large"
 msgstr "Stor"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2550,7 +2555,7 @@ msgstr "Låter tv:ns avkodare synkronisera bild och ljud, vilket ger jämnare up
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Låter tv:ns avkodare synkronisera bild och ljud, vilket ger jämnare uppspelning av 4K och HDR på vissa tv-apparater. Stäng av om videon hackar eller förblir svart."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr "LG TV app"
 
@@ -3177,9 +3182,10 @@ msgstr "NZB-klientidentifierare"
 msgid "Ocean"
 msgstr "Hav"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Av"
 
@@ -3202,6 +3208,11 @@ msgstr "OK"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Äldre poster väntar på servern i stället. Utan anslutning visas allt som sparats."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Öppna"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4299,7 +4310,7 @@ msgstr "Speltid"
 msgid "S{s}E{e}"
 msgstr "S{s}A{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr "Samsung TV app"
 
@@ -5831,6 +5842,11 @@ msgstr "Om du stänger av en tas den också bort."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "Slår på eller av funktionen för det som spelas upp."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Avsnittslayout"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

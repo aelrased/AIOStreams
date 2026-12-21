@@ -687,8 +687,8 @@ msgstr "Sentiasa memaparkan sarikata, dalam bahasa anda apabila versi memilikiny
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Trek audio yang anda pilih semasa menonton rancangan menetapkan bahasa untuk episod yang lain. Pemilihan tetapan di atas akan melupakannya."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplikasi Android"
 
@@ -1581,6 +1581,7 @@ msgid "Desert"
 msgstr "Gurun"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplikasi Desktop"
 
@@ -2492,6 +2493,10 @@ msgstr "Bahasa dan output"
 msgid "Large"
 msgstr "Besar"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2550,7 +2555,7 @@ msgstr "Membenarkan penyahsulit TV mengekalkan kesegeraan gambar dan bunyi secar
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Membenarkan penyahsulit TV mengekalkan kesegeraan gambar dan bunyi secara kendiri."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr "Aplikasi TV LG"
 
@@ -3177,9 +3182,10 @@ msgstr "Ejen pengguna NZB"
 msgid "Ocean"
 msgstr "Lautan"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Mati"
 
@@ -3202,6 +3208,11 @@ msgstr "OK"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Item lebih lama akan menunggu pelayan. Tanpa sambungan, semua yang disimpan akan dipaparkan."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Buka"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4299,7 +4310,7 @@ msgstr "Tempoh tayangan"
 msgid "S{s}E{e}"
 msgstr "S{s}E{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr "Aplikasi TV Samsung"
 
@@ -5831,6 +5842,11 @@ msgstr "Mematikan salah satu daripadanya akan turut mengosongkannya."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "Hidupkan atau matikannya untuk kandungan yang sedang dimainkan."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Susun atur episod"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

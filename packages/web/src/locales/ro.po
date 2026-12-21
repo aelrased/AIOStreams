@@ -697,8 +697,8 @@ msgstr "Afișează întotdeauna subtitrări, în limba ta când versiunea le are
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "O pistă audio aleasă în timp ce urmărești un serial stabilește limba pentru celelalte episoade ale acestuia. Dacă schimbi setările de mai sus, această alegere se pierde."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplicația Android"
 
@@ -1601,6 +1601,7 @@ msgid "Desert"
 msgstr "Deșert"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplicația desktop"
 
@@ -2520,6 +2521,10 @@ msgstr "Limba și ieșirea"
 msgid "Large"
 msgstr "Mare"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2578,7 +2583,7 @@ msgstr "Permite decodorului televizorului să sincronizeze imaginea și sunetul,
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Permite decodorului televizorului să sincronizeze direct imaginea și sunetul, asigurând o redare mai fluidă a conținutului 4K și HDR pe anumite televizoare. Dezactivează această opțiune dacă imaginea se sacadează sau ecranul rămâne negru."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3217,9 +3222,10 @@ msgstr ""
 msgid "Ocean"
 msgstr "Ocean"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Oprit"
 
@@ -3242,6 +3248,11 @@ msgstr "OK"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Versiunile mai vechi așteaptă răspunsul serverului. Fără conexiune la internet, sunt afișate toate elementele salvate."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Deschide"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4354,7 +4365,7 @@ msgstr "Durată"
 msgid "S{s}E{e}"
 msgstr "S{s}E{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5914,6 +5925,11 @@ msgstr "Dezactivarea uneia o și șterge."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "O activează sau o dezactivează pentru ce se redă."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Aspectul episoadelor"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

@@ -700,8 +700,8 @@ msgstr "Sürümde mevcut olduğunda, altyazıları her zaman kendi dilinizde gö
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Bir diziyi izlerken seçtiğin ses parçasının dili, diğer bölümlerde de kullanılır. Yukarıdaki ayarların seçeceği parçayı seçersen bu tercih sıfırlanır."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android uygulaması"
 
@@ -1612,6 +1612,7 @@ msgid "Desert"
 msgstr "Çöl"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Masaüstü uygulaması"
 
@@ -2539,6 +2540,10 @@ msgstr "Dil ve çıkış"
 msgid "Large"
 msgstr "Büyük"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2597,7 +2602,7 @@ msgstr "TV çözücüsünün görüntü ve sesi eşitlemesini sağlar. Bazı TV'
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "TV çözücüsünün görüntü ve sesi eşitlemesini sağlar. Bazı TV'lerde 4K ve HDR daha akıcı oynatılır. Video takılıyorsa veya ekran siyah kalıyorsa kapat."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3243,9 +3248,10 @@ msgstr ""
 msgid "Ocean"
 msgstr "Okyanus"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Kapalı"
 
@@ -3268,6 +3274,11 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Daha eski içerikler için sunucunun yanıtı beklenir. Bağlantı yoksa kayıtlı her şey gösterilir."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Aç"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4391,7 +4402,7 @@ msgstr ""
 msgid "S{s}E{e}"
 msgstr "S{s}B{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5960,6 +5971,11 @@ msgstr "Bir seçeneği kapatmak kayıtlı verisini de temizler."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr ""
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Bölüm görünümü"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

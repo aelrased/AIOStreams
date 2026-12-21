@@ -687,8 +687,8 @@ msgstr "Uvijek prikazuje titlove. Prednost imaju titlovi na tvojem jeziku."
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Jezik zvučnog zapisa koji odabereš tijekom gledanja serije vrijedi i za ostale epizode. Odabir zapisa koji bi se reproducirao prema gornjim postavkama poništava taj izbor."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplikacija za Android"
 
@@ -1581,6 +1581,7 @@ msgid "Desert"
 msgstr "Pustinja"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplikacija za računalo"
 
@@ -2492,6 +2493,10 @@ msgstr "Jezik i izlaz"
 msgid "Large"
 msgstr "Veliko"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2550,7 +2555,7 @@ msgstr "Dekoder televizora sam usklađuje sliku i zvuk, što na nekim televizori
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Dekoder televizora sam usklađuje sliku i zvuk, što na nekim televizorima omogućuje glađu reprodukciju u formatima 4K i HDR. Isključi ako slika trza ili zaslon ostane crn."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3177,9 +3182,10 @@ msgstr "Korisnički agent za NZB"
 msgid "Ocean"
 msgstr "Ocean"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Isključeno"
 
@@ -3202,6 +3208,11 @@ msgstr "U redu"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Za starije stranice čeka se odgovor poslužitelja. Bez veze se prikazuje sve što je spremljeno."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "Otvori"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4300,7 +4311,7 @@ msgstr "Trajanje"
 msgid "S{s}E{e}"
 msgstr "S{s}E{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5832,6 +5843,11 @@ msgstr "Isključivanjem opcije brišu se i pripadajući podaci."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "Uključuje ili isključuje ovu opciju za trenutačni sadržaj."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "Raspored epizoda"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

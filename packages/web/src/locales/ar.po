@@ -697,8 +697,8 @@ msgstr "تُعرض الترجمة دائمًا، بلغتك عندما تتوف�
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "المسار الصوتي الذي تختاره أثناء مشاهدة مسلسل يحدد اللغة لبقية حلقاته. اختيار ما ستشغّله الإعدادات أعلاه ينسيه."
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "تطبيق أندرويد"
 
@@ -1601,6 +1601,7 @@ msgid "Desert"
 msgstr "صحراوي"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "تطبيق سطح المكتب"
 
@@ -2520,6 +2521,10 @@ msgstr "اللغة والخرج"
 msgid "Large"
 msgstr "كبير"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2578,7 +2583,7 @@ msgstr "يترك لمفكك الترميز في التلفزيون مهمة إب
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "يترك لمفكك الترميز في التلفزيون مهمة إبقاء الصورة والصوت متزامنين بنفسه، مما يشغّل 4K وHDR بسلاسة أكبر على بعض التلفزيونات. أوقفه إذا تقطّع الفيديو أو بقي أسود."
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3217,9 +3222,10 @@ msgstr ""
 msgid "Ocean"
 msgstr "محيطي"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "متوقف"
 
@@ -3242,6 +3248,11 @@ msgstr "موافق"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "أما الأقدم فتنتظر الخادم بدلًا من ذلك. ومن دون اتصال، يُعرض كل ما حُفظ."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "فتح"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4354,7 +4365,7 @@ msgstr "مدة العرض"
 msgid "S{s}E{e}"
 msgstr "م{s}ح{e}"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5914,6 +5925,11 @@ msgstr "إيقاف أحدها يمسحه أيضًا."
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr "يشغّله أو يوقفه لما يُشغَّل الآن."
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "تخطيط الحلقات"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"

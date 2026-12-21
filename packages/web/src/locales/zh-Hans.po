@@ -700,8 +700,8 @@ msgstr "始终显示字幕；如果该版本提供你所用语言的字幕，则
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "观看剧集时手动选择的音轨语言会应用于该剧的其他集数。若选择与上述设置自动选择的音轨相同，则会清除这项手动选择。"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/jellyfin-android.ts
+#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android 应用"
 
@@ -1612,6 +1612,7 @@ msgid "Desert"
 msgstr "沙漠"
 
 #: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "桌面应用"
 
@@ -2540,6 +2541,10 @@ msgstr "语言与输出"
 msgid "Large"
 msgstr "大"
 
+#: src/app/settings/interface.tsx
+msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
@@ -2598,7 +2603,7 @@ msgstr "让电视的解码器自行同步画面和声音，在部分电视上可
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "让电视的解码器自行同步画面和声音，在部分电视上可更流畅地播放 4K 和 HDR。如果画面卡顿或黑屏，请关闭此选项。"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "LG TV app"
 msgstr ""
 
@@ -3244,9 +3249,10 @@ msgstr ""
 msgid "Ocean"
 msgstr "海洋"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "关闭"
 
@@ -3269,6 +3275,11 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "较旧的内容会等待服务器响应。离线时则显示所有已保存的内容。"
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "On"
+msgstr "打开"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -4394,7 +4405,7 @@ msgstr ""
 msgid "S{s}E{e}"
 msgstr "第 {s} 季第 {e} 集"
 
-#: src/app/settings/about.tsx
+#: src/lib/hosts/tv-app.ts
 msgid "Samsung TV app"
 msgstr ""
 
@@ -5967,6 +5978,11 @@ msgstr "关闭其中一项也会清除它。"
 #: src/lib/input/actions.ts
 msgid "Turns it on or off for what is playing."
 msgstr ""
+
+#: src/app/settings/interface.tsx
+#, fuzzy
+msgid "TV layout"
+msgstr "剧集布局"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
