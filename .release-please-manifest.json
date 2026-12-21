@@ -3,6 +3,6 @@
   "packages/desktop": "0.32.1",
   "packages/smart-tv": "0.17.1",
   "packages/android": "0.22.1",
-  "packages/tizen": "0.17.1",
+  "packages/tizen": "0.18.0",
   "packages/webos": "0.17.1"
 }
