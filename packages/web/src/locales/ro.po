@@ -697,8 +697,7 @@ msgstr "Afișează întotdeauna subtitrări, în limba ta când versiunea le are
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "O pistă audio aleasă în timp ce urmărești un serial stabilește limba pentru celelalte episoade ale acestuia. Dacă schimbi setările de mai sus, această alegere se pierde."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplicația Android"
 
@@ -1115,7 +1114,7 @@ msgstr "Chat"
 msgid "Check now"
 msgstr "Verifică acum"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Se verifică…"
 
@@ -1311,7 +1310,7 @@ msgstr "Butonul din colț"
 msgid "Could not add to {name}"
 msgstr "Nu s-a putut adăuga în {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Nu s-a putut verifica: {error}"
 
@@ -1600,8 +1599,7 @@ msgstr "Descrescător"
 msgid "Desert"
 msgstr "Deșert"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplicația desktop"
 
@@ -1755,7 +1753,7 @@ msgstr "Se descarcă"
 msgid "Downloading the start…"
 msgstr "Te alături sesiunii Watch party…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Se descarcă versiunea {version}…"
 
@@ -2370,7 +2368,7 @@ msgstr ""
 msgid "In this collection"
 msgstr "În această colecție"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Instalează"
 
@@ -3097,7 +3095,7 @@ msgstr "Viteză normală"
 msgid "Not aired yet"
 msgstr "Încă nedifuzat"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Încă neverificat."
 
@@ -4282,7 +4280,7 @@ msgstr "Resetează tema"
 msgid "Restart"
 msgstr "Repornește"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Repornește acum"
 
@@ -5656,7 +5654,7 @@ msgstr "Fereastra proprie a acestui browser doar cu videoclipul, fără acea bar
 msgid "This code has expired."
 msgstr "Acest cod a expirat."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Această copie nu se actualizează singură."
 
@@ -5873,7 +5871,7 @@ msgstr "Trailere"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Încercate în ordine pentru subtitrările pe care le afișează setarea de mai jos."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Depanare"
 
@@ -5999,7 +5997,7 @@ msgstr "Urmează: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Până la {MAX_FEATURED}, amestecate. Lăsat gol, primele tale biblioteci de filme și seriale sunt recomandate."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "La zi."
 
@@ -6113,11 +6111,11 @@ msgstr "UUID sau alias"
 msgid "Version"
 msgstr "Versiune"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Versiunea {version} se instalează la următoarea pornire."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Versiunea {version} este pregătită de instalare."
 

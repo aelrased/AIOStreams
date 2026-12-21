@@ -687,8 +687,7 @@ msgstr "הצגת כתוביות תמיד, בשפה שלך אם הן זמינות
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "בחירת שפת שמע במהלך צפייה בסדרה תחול גם על שאר הפרקים. כדי לאפס את הבחירה לסדרה, יש לבחור בשפה שנקבעה כברירת מחדל בהגדרות שלמעלה."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "אפליקציית Android"
 
@@ -1104,7 +1103,7 @@ msgstr "צ׳אט"
 msgid "Check now"
 msgstr "בדיקה עכשיו"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "מתבצעת בדיקה…"
 
@@ -1292,7 +1291,7 @@ msgstr "כפתור בפינה"
 msgid "Could not add to {name}"
 msgstr "לא היה אפשר להוסיף לרשימה {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "הבדיקה נכשלה: {error}"
 
@@ -1580,8 +1579,7 @@ msgstr "סדר יורד"
 msgid "Desert"
 msgstr "מדבר"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "אפליקציית מחשב"
 
@@ -1734,7 +1732,7 @@ msgstr "בהורדה"
 msgid "Downloading the start…"
 msgstr "תחילת הקובץ יורדת…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "הורדת גרסה {version}…"
 
@@ -2343,7 +2341,7 @@ msgstr "בניווט בלבד"
 msgid "In this collection"
 msgstr "באוסף הזה"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "התקנה"
 
@@ -3058,7 +3056,7 @@ msgstr "מהירות רגילה"
 msgid "Not aired yet"
 msgstr "טרם שודר"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "טרם נבדק."
 
@@ -4227,7 +4225,7 @@ msgstr "איפוס ערכת נושא"
 msgid "Restart"
 msgstr "הפעלה מחדש"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "הפעלה מחדש כעת"
 
@@ -5582,7 +5580,7 @@ msgstr "חלון של הדפדפן שמציג רק את הווידאו, בלי �
 msgid "This code has expired."
 msgstr "תוקף הקוד פג."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "העותק הזה אינו מתעדכן אוטומטית."
 
@@ -5792,7 +5790,7 @@ msgstr "קדימונים"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "בחירת הכתוביות לפי סדר השפות כאן והעדפות התצוגה בהגדרה שלמטה."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "פתרון בעיות"
 
@@ -5916,7 +5914,7 @@ msgstr "הבא בתור: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "אפשר לבחור עד {MAX_FEATURED} מקורות לתצוגת התוכן המומלץ, והתוכן מכל המקורות יוצג יחד. אם לא בוחרים, יוצגו פריטים מספריית הסרטים הראשונה ומספריית הסדרות הראשונה."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "מעודכן."
 
@@ -6024,11 +6022,11 @@ msgstr "UUID או כינוי"
 msgid "Version"
 msgstr "גרסה"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "גרסה {version} תותקן בהפעלה הבאה."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "גרסה {version} מוכנה להתקנה."
 

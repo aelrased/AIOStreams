@@ -688,8 +688,7 @@ msgstr "Zawsze pokazuj napisy w Twoim języku, jeśli wybrana wersja je posiada.
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Ręcznie wybrana ścieżka audio obowiązuje również w kolejnych odcinkach. Wybór ścieżki dźwiękowej zgodnej z powyższymi ustawieniami spowoduje usunięcie zapamiętanego wyboru."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplikacja Android"
 
@@ -1106,7 +1105,7 @@ msgstr "Chat"
 msgid "Check now"
 msgstr "Sprawdź teraz"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Sprawdzanie…"
 
@@ -1294,7 +1293,7 @@ msgstr "Przycisk w rogu"
 msgid "Could not add to {name}"
 msgstr "Nie udało się dodać do {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Nie można sprawdzić: {error}"
 
@@ -1582,8 +1581,7 @@ msgstr "Malejąco"
 msgid "Desert"
 msgstr "Pustynia"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplikacja na komputery"
 
@@ -1736,7 +1734,7 @@ msgstr "Pobieranie"
 msgid "Downloading the start…"
 msgstr "Pobieranie początku…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Pobieranie wersji {version}…"
 
@@ -2346,7 +2344,7 @@ msgstr "Tylko w nawigacji"
 msgid "In this collection"
 msgstr "W tej kolekcji"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Zainstaluj"
 
@@ -3061,7 +3059,7 @@ msgstr "Normalna prędkość"
 msgid "Not aired yet"
 msgstr "Jeszcze niewyemitowany"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Jeszcze nie sprawdzono."
 
@@ -4232,7 +4230,7 @@ msgstr "Zresetuj motyw"
 msgid "Restart"
 msgstr "Uruchom ponownie"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Uruchom ponownie teraz"
 
@@ -5588,7 +5586,7 @@ msgstr "Osobne okno samej przeglądarki z samym wideo, bez tego paska, ale bez n
 msgid "This code has expired."
 msgstr "Ten kod wygasł."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Ta kopia nie aktualizuje się automatycznie."
 
@@ -5798,7 +5796,7 @@ msgstr "Zwiastuny"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Sprawdzane po kolei dla napisów określonych przez poniższe ustawienie."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Rozwiązywanie problemów"
 
@@ -5922,7 +5920,7 @@ msgstr "Następnie: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Maksymalnie {MAX_FEATURED}, wymieszane ze sobą. Jeśli pozostawisz to pole puste, wyróżnione zostaną Twoje pierwsze biblioteki filmów i seriali."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Aktualna."
 
@@ -6030,11 +6028,11 @@ msgstr "UUID lub alias"
 msgid "Version"
 msgstr "Wersja"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Wersja {version} zostanie zainstalowana przy następnym uruchomieniu."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Wersja {version} jest gotowa do instalacji."
 

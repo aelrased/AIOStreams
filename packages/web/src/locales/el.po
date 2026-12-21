@@ -688,8 +688,7 @@ msgstr "Εμφανίζει πάντα υπότιτλους, στη γλώσσα 
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Το κομμάτι ήχου που επιλέγεις όσο παρακολουθείς μια σειρά ορίζει τη γλώσσα και για τα άλλα επεισόδιά της. Αν επιλέξεις αυτό που θα αναπαρήγαγαν οι παραπάνω ρυθμίσεις, η προτίμηση διαγράφεται."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Εφαρμογή Android"
 
@@ -1106,7 +1105,7 @@ msgstr "Συνομιλία"
 msgid "Check now"
 msgstr "Έλεγχος τώρα"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Γίνεται έλεγχος…"
 
@@ -1294,7 +1293,7 @@ msgstr "Κουμπί στη γωνία"
 msgid "Could not add to {name}"
 msgstr "Δεν ήταν δυνατή η προσθήκη στη λίστα {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Δεν ήταν δυνατός ο έλεγχος: {error}"
 
@@ -1582,8 +1581,7 @@ msgstr "Φθίνουσα σειρά"
 msgid "Desert"
 msgstr "Έρημος"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Εφαρμογή υπολογιστή"
 
@@ -1736,7 +1734,7 @@ msgstr "Γίνεται λήψη"
 msgid "Downloading the start…"
 msgstr "Λήψη του αρχικού τμήματος…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Γίνεται λήψη της έκδοσης {version}…"
 
@@ -2346,7 +2344,7 @@ msgstr "Μόνο στην πλοήγηση"
 msgid "In this collection"
 msgstr "Σε αυτή τη συλλογή"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Εγκατάσταση"
 
@@ -3061,7 +3059,7 @@ msgstr "Κανονική ταχύτητα"
 msgid "Not aired yet"
 msgstr "Δεν έχει προβληθεί ακόμη"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Δεν έχει ελεγχθεί ακόμη."
 
@@ -4232,7 +4230,7 @@ msgstr "Επαναφορά θέματος"
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Επανεκκίνηση τώρα"
 
@@ -5588,7 +5586,7 @@ msgstr "Το παράθυρο βίντεο του προγράμματος πε�
 msgid "This code has expired."
 msgstr "Αυτός ο κωδικός έχει λήξει."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Αυτό το αντίγραφο δεν ενημερώνεται αυτόματα."
 
@@ -5798,7 +5796,7 @@ msgstr "Τρέιλερ"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Δοκιμάζονται με τη σειρά για τους υπότιτλους που εμφανίζει η παρακάτω ρύθμιση."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Αντιμετώπιση προβλημάτων"
 
@@ -5922,7 +5920,7 @@ msgstr "Αμέσως μετά: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Έως {MAX_FEATURED}, σε ενιαία προβολή. Αν δεν επιλέξεις τίποτα, προβάλλονται οι πρώτες βιβλιοθήκες ταινιών και σειρών σου."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Είναι ενημερωμένο."
 
@@ -6030,11 +6028,11 @@ msgstr "UUID ή ψευδώνυμο"
 msgid "Version"
 msgstr "Έκδοση"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Η έκδοση {version} θα εγκατασταθεί στην επόμενη εκκίνηση."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Η έκδοση {version} είναι έτοιμη για εγκατάσταση."
 

@@ -700,8 +700,7 @@ msgstr "始终显示字幕；如果该版本提供你所用语言的字幕，则
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "观看剧集时手动选择的音轨语言会应用于该剧的其他集数。若选择与上述设置自动选择的音轨相同，则会清除这项手动选择。"
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android 应用"
 
@@ -1123,7 +1122,7 @@ msgstr "聊天"
 msgid "Check now"
 msgstr "立即检查"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "正在检查…"
 
@@ -1319,7 +1318,7 @@ msgstr "角落按钮"
 msgid "Could not add to {name}"
 msgstr "无法添加到 {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "检查失败：{error}"
 
@@ -1611,8 +1610,7 @@ msgstr "正在发送…"
 msgid "Desert"
 msgstr "沙漠"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "桌面应用"
 
@@ -1767,7 +1765,7 @@ msgstr "正在下载"
 msgid "Downloading the start…"
 msgstr "正在加入一起观看…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "正在下载版本 {version}…"
 
@@ -2389,7 +2387,7 @@ msgstr ""
 msgid "In this collection"
 msgstr "在此合集内"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "安装"
 
@@ -3123,7 +3121,7 @@ msgstr "正常速度"
 msgid "Not aired yet"
 msgstr "尚未检查。"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "尚未检查。"
 
@@ -4322,7 +4320,7 @@ msgstr "重置主题"
 msgid "Restart"
 msgstr "重新启动"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "立即重新启动"
 
@@ -5708,7 +5706,7 @@ msgstr ""
 msgid "This code has expired."
 msgstr "此代码已过期。"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "此副本不会自动更新。"
 
@@ -5927,7 +5925,7 @@ msgstr "预告片"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "按下方设置的顺序尝试选择字幕。"
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "故障排查"
 
@@ -6054,7 +6052,7 @@ msgstr "接下来播放：{upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "最多显示 {MAX_FEATURED} 项，并混合排列。留空时，会精选你的第一个电影目录和剧集目录。"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "已是最新版本。"
 
@@ -6169,11 +6167,11 @@ msgstr "UUID 或别名"
 msgid "Version"
 msgstr "版本"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "版本 {version} 将在下次启动时安装。"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "版本 {version} 已准备好安装。"
 

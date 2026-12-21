@@ -696,8 +696,7 @@ msgstr "Viser alltid undertekster, på ditt språk når versjonen har det."
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Et lydspor du velger mens du ser en serie, bestemmer språket for de andre episodene. Velger du det innstillingene over ville spilt, glemmes valget."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android-app"
 
@@ -1114,7 +1113,7 @@ msgstr "Chat"
 msgid "Check now"
 msgstr "Sjekk nå"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Sjekker …"
 
@@ -1308,7 +1307,7 @@ msgstr "Hjørneknapp"
 msgid "Could not add to {name}"
 msgstr "Kunne ikke legge til i {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Kunne ikke sjekke: {error}"
 
@@ -1596,8 +1595,7 @@ msgstr "Synkende"
 msgid "Desert"
 msgstr "Ørken"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Skrivebordsapp"
 
@@ -1751,7 +1749,7 @@ msgstr "Laster ned"
 msgid "Downloading the start…"
 msgstr "Blir med i festen …"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Laster ned versjon {version} …"
 
@@ -2364,7 +2362,7 @@ msgstr "Bare i navigasjonen"
 msgid "In this collection"
 msgstr "I denne samlingen"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Installer"
 
@@ -3087,7 +3085,7 @@ msgstr "Normal hastighet"
 msgid "Not aired yet"
 msgstr "Ikke sendt ennå"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Ikke sjekket ennå."
 
@@ -4267,7 +4265,7 @@ msgstr "Tilbakestill tema"
 msgid "Restart"
 msgstr "Start på nytt"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Start på nytt nå"
 
@@ -5635,7 +5633,7 @@ msgstr "Nettleserens eget vindu med bare videoen, uten den linjen, men uten unde
 msgid "This code has expired."
 msgstr "Denne koden har utløpt."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Denne kopien oppdaterer seg ikke selv."
 
@@ -5851,7 +5849,7 @@ msgstr "Trailere"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Prøves i rekkefølge for undertekstene innstillingen nedenfor viser."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Feilsøking"
 
@@ -5977,7 +5975,7 @@ msgstr "Neste: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Opptil {MAX_FEATURED}, blandet sammen. Står den tom, fremheves de første film- og seriebibliotekene dine."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Oppdatert."
 
@@ -6089,11 +6087,11 @@ msgstr "UUID eller alias"
 msgid "Version"
 msgstr "Versjon"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Versjon {version} installeres ved neste oppstart."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Versjon {version} er klar til å installeres."
 

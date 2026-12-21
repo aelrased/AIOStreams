@@ -687,8 +687,7 @@ msgstr "Sentiasa memaparkan sarikata, dalam bahasa anda apabila versi memilikiny
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Trek audio yang anda pilih semasa menonton rancangan menetapkan bahasa untuk episod yang lain. Pemilihan tetapan di atas akan melupakannya."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplikasi Android"
 
@@ -1104,7 +1103,7 @@ msgstr "Sembang"
 msgid "Check now"
 msgstr "Semak sekarang"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Menyemak…"
 
@@ -1292,7 +1291,7 @@ msgstr "Butang penjuru"
 msgid "Could not add to {name}"
 msgstr "Tidak dapat menambah ke {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Tidak dapat menyemak: {error}"
 
@@ -1580,8 +1579,7 @@ msgstr "Menurun"
 msgid "Desert"
 msgstr "Gurun"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplikasi Desktop"
 
@@ -1734,7 +1732,7 @@ msgstr "Memuat turun"
 msgid "Downloading the start…"
 msgstr "Memuat turun bahagian awal…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Memuat turun versi {version}…"
 
@@ -2343,7 +2341,7 @@ msgstr "Dalam navigasi sahaja"
 msgid "In this collection"
 msgstr "Dalam koleksi ini"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Pasang"
 
@@ -3058,7 +3056,7 @@ msgstr "Kelajuan biasa"
 msgid "Not aired yet"
 msgstr "Belum disiarkan"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Belum disemak lagi."
 
@@ -4227,7 +4225,7 @@ msgstr "Tetap semula tema"
 msgid "Restart"
 msgstr "Mula semula"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Mula semula sekarang"
 
@@ -5582,7 +5580,7 @@ msgstr "Tetingkap pelayar ini sendiri untuk video sahaja, tanpa bar tersebut, te
 msgid "This code has expired."
 msgstr "Kod ini telah tamat tempoh."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Salinan ini tidak mengemas kini secara automatik."
 
@@ -5792,7 +5790,7 @@ msgstr "Treler"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Dicuba mengikut urutan untuk sarikata yang ditunjukkan oleh tetapan di bawah."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Penyelesaian Masalah"
 
@@ -5916,7 +5914,7 @@ msgstr "Seterusnya: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Sehingga {MAX_FEATURED}, dicampur bersama. Jika dibiarkan kosong, pustaka filem dan rancangan pertama anda akan dipaparkan sebagai pilihan."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Terkini."
 
@@ -6024,11 +6022,11 @@ msgstr "UUID atau alias"
 msgid "Version"
 msgstr "Versi"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Versi {version} akan dipasang pada pelancaran seterusnya."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Versi {version} sedia untuk dipasang."
 

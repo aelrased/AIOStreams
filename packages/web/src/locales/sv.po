@@ -687,8 +687,7 @@ msgstr "Visar alltid undertexter, på ditt språk om det finns tillgängligt i v
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Om du väljer ett ljudspår medan du tittar på en serie används samma språk även för seriens övriga avsnitt. Om du väljer det spår som inställningarna ovan normalt skulle använda tas ditt manuella språkval bort."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android app"
 
@@ -1104,7 +1103,7 @@ msgstr "Chatt"
 msgid "Check now"
 msgstr "Kontrollera nu"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Kontrollerar…"
 
@@ -1292,7 +1291,7 @@ msgstr "Knapp i hörnet"
 msgid "Could not add to {name}"
 msgstr "Kunde inte lägga till i {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Det gick inte att kontrollera: {error}"
 
@@ -1580,8 +1579,7 @@ msgstr "Fallande"
 msgid "Desert"
 msgstr "Öken"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Skrivbordsappen"
 
@@ -1734,7 +1732,7 @@ msgstr "Hämtar"
 msgid "Downloading the start…"
 msgstr "Hämtar början…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Hämtar version {version}…"
 
@@ -2343,7 +2341,7 @@ msgstr "Endast i navigeringen"
 msgid "In this collection"
 msgstr "I den här samlingen"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Installera"
 
@@ -3058,7 +3056,7 @@ msgstr "Normal hastighet"
 msgid "Not aired yet"
 msgstr "Inte sänt ännu"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Inte kontrollerad ännu."
 
@@ -4227,7 +4225,7 @@ msgstr "Återställ tema"
 msgid "Restart"
 msgstr "Starta om"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Starta om nu"
 
@@ -5582,7 +5580,7 @@ msgstr "Webbläsarens eget fönster med bara videon, utan fältet, men utan unde
 msgid "This code has expired."
 msgstr "Koden har upphört att gälla."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Den här kopian uppdateras inte automatiskt."
 
@@ -5792,7 +5790,7 @@ msgstr "Trailrar"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Försöker i tur och ordning hitta undertexterna som inställningen nedan visar."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Felsökning"
 
@@ -5916,7 +5914,7 @@ msgstr "Nästa: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Upp till {MAX_FEATURED}, blandade. Om fältet lämnas tomt visas dina första film- och seriebibliotek som utvalda."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Uppdaterad."
 
@@ -6024,11 +6022,11 @@ msgstr "UUID eller alias"
 msgid "Version"
 msgstr "Version"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Version {version} installeras vid nästa start."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Version {version} är klar att installeras."
 

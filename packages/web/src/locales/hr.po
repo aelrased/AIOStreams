@@ -687,8 +687,7 @@ msgstr "Uvijek prikazuje titlove. Prednost imaju titlovi na tvojem jeziku."
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Jezik zvučnog zapisa koji odabereš tijekom gledanja serije vrijedi i za ostale epizode. Odabir zapisa koji bi se reproducirao prema gornjim postavkama poništava taj izbor."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Aplikacija za Android"
 
@@ -1104,7 +1103,7 @@ msgstr "Razgovor"
 msgid "Check now"
 msgstr "Provjeri odmah"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Provjera…"
 
@@ -1292,7 +1291,7 @@ msgstr "Gumb u kutu"
 msgid "Could not add to {name}"
 msgstr "Dodavanje na popis „{name}” nije uspjelo"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Provjera nije uspjela. {error}"
 
@@ -1580,8 +1579,7 @@ msgstr "Silazno"
 msgid "Desert"
 msgstr "Pustinja"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Aplikacija za računalo"
 
@@ -1734,7 +1732,7 @@ msgstr "Preuzimanje"
 msgid "Downloading the start…"
 msgstr "Preuzimanje početka…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Preuzimanje verzije {version}…"
 
@@ -2343,7 +2341,7 @@ msgstr "Samo u navigaciji"
 msgid "In this collection"
 msgstr "U ovoj kolekciji"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Instaliraj"
 
@@ -3058,7 +3056,7 @@ msgstr "Uobičajena brzina"
 msgid "Not aired yet"
 msgstr "Još nije emitirano"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Još nije provjereno."
 
@@ -4228,7 +4226,7 @@ msgstr "Vrati zadanu temu"
 msgid "Restart"
 msgstr "Ponovno pokreni"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Ponovno pokreni odmah"
 
@@ -5583,7 +5581,7 @@ msgstr "Zaseban prozor preglednika samo s videozapisom, bez te trake i titlova. 
 msgid "This code has expired."
 msgstr "Kôd je istekao."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Ova se kopija ne ažurira automatski."
 
@@ -5793,7 +5791,7 @@ msgstr "Najave"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Jezici se provjeravaju navedenim redoslijedom za titlove određene postavkom u nastavku."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Rješavanje problema"
 
@@ -5917,7 +5915,7 @@ msgstr "Slijedi · {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Najviše {MAX_FEATURED} u kombiniranom prikazu. Ako ništa ne odabereš, ističu se prva biblioteka filmova i prva biblioteka serija."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Sve je ažurno."
 
@@ -6025,11 +6023,11 @@ msgstr "UUID ili alias"
 msgid "Version"
 msgstr "Verzija"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Verzija {version} instalirat će se pri sljedećem pokretanju."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Verzija {version} spremna je za instalaciju."
 

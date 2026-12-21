@@ -697,8 +697,7 @@ msgstr "Untertitel immer anzeigen (in deiner bevorzugten Sprache, sofern in der 
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "Manuell gewählte Tonspuren gelten auch für nachfolgende Episoden. Wechselst du die Spur wieder zu deiner Standardeinstellung, wird die Zuordnung verworfen."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android-App"
 
@@ -1115,7 +1114,7 @@ msgstr "Chat"
 msgid "Check now"
 msgstr "Jetzt prüfen"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Prüfe…"
 
@@ -1309,7 +1308,7 @@ msgstr "Eck-Button"
 msgid "Could not add to {name}"
 msgstr "Konnte nicht zu \"{name}\" hinzugefügt werden"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "Prüfung fehlgeschlagen: {error}"
 
@@ -1597,8 +1596,7 @@ msgstr "Absteigend"
 msgid "Desert"
 msgstr "Wüste"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Desktop-App"
 
@@ -1752,7 +1750,7 @@ msgstr "Wird heruntergeladen"
 msgid "Downloading the start…"
 msgstr "Verbindung zur Watch-Party wird hergestellt…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "Version {version} wird heruntergeladen…"
 
@@ -2365,7 +2363,7 @@ msgstr "Nur in der Navigation"
 msgid "In this collection"
 msgstr "In dieser Sammlung"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "Installieren"
 
@@ -3089,7 +3087,7 @@ msgstr "Normale Geschwindigkeit"
 msgid "Not aired yet"
 msgstr "Noch nicht ausgestrahlt"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "Noch nicht geprüft."
 
@@ -4270,7 +4268,7 @@ msgstr "Design zurücksetzen"
 msgid "Restart"
 msgstr "Neu starten"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "Jetzt neu starten"
 
@@ -5641,7 +5639,7 @@ msgstr "Das browser-eigene Videofenster ohne die obere Leiste, aber auch ohne Un
 msgid "This code has expired."
 msgstr "Dieser Code ist abgelaufen."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Diese Version aktualisiert sich nicht selbst."
 
@@ -5858,7 +5856,7 @@ msgstr "Trailer"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Werden der Reihe nach für die Untertitel geprüft, die gemäß der Einstellung unten angezeigt werden."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Fehlerbehebung"
 
@@ -5984,7 +5982,7 @@ msgstr "Als Nächstes: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Bis zu {MAX_FEATURED}, gemischt. Ohne Auswahl werden deine ersten Film- und Serienbibliotheken hervorgehoben."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Auf dem neuesten Stand."
 
@@ -6096,11 +6094,11 @@ msgstr "UUID oder Alias"
 msgid "Version"
 msgstr "Version"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "Version {version} wird beim nächsten Start installiert."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "Version {version} ist zur Installation bereit."
 

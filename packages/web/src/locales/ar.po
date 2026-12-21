@@ -697,8 +697,7 @@ msgstr "تُعرض الترجمة دائمًا، بلغتك عندما تتوف�
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "المسار الصوتي الذي تختاره أثناء مشاهدة مسلسل يحدد اللغة لبقية حلقاته. اختيار ما ستشغّله الإعدادات أعلاه ينسيه."
 
-#: src/app/settings/page.tsx src/lib/hosts/jellyfin-android.ts
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "تطبيق أندرويد"
 
@@ -1115,7 +1114,7 @@ msgstr "الدردشة"
 msgid "Check now"
 msgstr "تحقق الآن"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "جارٍ التحقق…"
 
@@ -1311,7 +1310,7 @@ msgstr "زر الزاوية"
 msgid "Could not add to {name}"
 msgstr "تعذّرت الإضافة إلى {name}"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Could not check: {error}"
 msgstr "تعذّر التحقق: {error}"
 
@@ -1600,8 +1599,7 @@ msgstr "تنازلي"
 msgid "Desert"
 msgstr "صحراوي"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/lib/hosts/shell/desktop.ts
+#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "تطبيق سطح المكتب"
 
@@ -1755,7 +1753,7 @@ msgstr "جارٍ التنزيل"
 msgid "Downloading the start…"
 msgstr "جارٍ الانضمام إلى جلسة المشاهدة…"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Downloading version {version}…"
 msgstr "جارٍ تنزيل النسخة {version}…"
 
@@ -2370,7 +2368,7 @@ msgstr ""
 msgid "In this collection"
 msgstr "في هذه المجموعة"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Install"
 msgstr "تثبيت"
 
@@ -3097,7 +3095,7 @@ msgstr "السرعة العادية"
 msgid "Not aired yet"
 msgstr "لم يُعرض بعد"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Not checked yet."
 msgstr "لم يُتحقق بعد."
 
@@ -4282,7 +4280,7 @@ msgstr "إعادة ضبط السمة"
 msgid "Restart"
 msgstr "إعادة التشغيل"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Restart now"
 msgstr "إعادة التشغيل الآن"
 
@@ -5656,7 +5654,7 @@ msgstr "نافذة المتصفح الخاصة بالفيديو وحده، بل�
 msgid "This code has expired."
 msgstr "انتهت صلاحية هذا الرمز."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "لا تتحدّث هذه النسخة من تلقاء نفسها."
 
@@ -5873,7 +5871,7 @@ msgstr "الإعلانات التشويقية"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "تُجرَّب بالترتيب للترجمة التي يعرضها الإعداد أدناه."
 
-#: src/app/settings/apps.tsx
+#: src/app/settings/apps.tsx src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "استكشاف الأخطاء وإصلاحها"
 
@@ -5999,7 +5997,7 @@ msgstr "التالي: {upNext}"
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "حتى {MAX_FEATURED}، مختلطة معًا. وعند تركه فارغًا، تُعرض أولى مكتباتك للأفلام والمسلسلات."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "محدّث."
 
@@ -6113,11 +6111,11 @@ msgstr "UUID أو الاسم المستعار"
 msgid "Version"
 msgstr "الإصدار"
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} installs on the next start."
 msgstr "يُثبَّت الإصدار {version} عند التشغيل التالي."
 
-#: src/lib/hosts/shell/index.ts
+#: src/lib/hosts/shell/updates.ts
 msgid "Version {version} is ready to install."
 msgstr "الإصدار {version} جاهز للتثبيت."
 
