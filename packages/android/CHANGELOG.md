@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.23.0](https://github.com/Viren070/AIOStreams/compare/android-v0.22.1...android-v0.23.0) (2026-12-21)
+
+
+### Features
+
+* **android:** draw the page on TVs with the app's own renderer ([5b7f1bc](https://github.com/Viren070/AIOStreams/commit/5b7f1bc3500fcc7f3aa84f4c103bd4769aabf598))
+* **android:** offer the app's own renderer on every device ([e58faa9](https://github.com/Viren070/AIOStreams/commit/e58faa9fd0223a85d0571a272d49ea49f477a9ca))
+* **android:** publish APKs with compressed libraries and update from xz copies ([d0438de](https://github.com/Viren070/AIOStreams/commit/d0438de00fc4ee6677d23b01486b79da230c2738))
+* update the renderer to v0.4.0 ([3810c69](https://github.com/Viren070/AIOStreams/commit/3810c69a79eedd9cb090a3c454504dad00da85ad))
+
+
+### Bug Fixes
+
+* **android:** choose files through OPEN_DOCUMENT where an app takes it ([dcbd2a8](https://github.com/Viren070/AIOStreams/commit/dcbd2a8fba9683a67ca846d55dbadfec10b15aa3))
+* **android:** count only crashed renderer starts as failed ([988d975](https://github.com/Viren070/AIOStreams/commit/988d975b3678c10258dd7db1caa4ba3dda1c63da))
+
 ## [0.22.1](https://github.com/Viren070/AIOStreams/compare/android-v0.22.0...android-v0.22.1) (2026-12-15)
 
 
