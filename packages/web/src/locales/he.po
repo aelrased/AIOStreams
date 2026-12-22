@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-16 20:39+0100\n"
-"PO-Revision-Date: 2026-12-20 15:55+0000\n"
+"PO-Revision-Date: 2026-12-22 18:52+0000\n"
 "Last-Translator: Dan <danko80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/aiostreams/web-app/he/>\n"
 "Language: he\n"
@@ -2493,7 +2493,7 @@ msgstr "גדול"
 
 #: src/app/settings/interface.tsx
 msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
-msgstr ""
+msgstr "תצוגה מוגדלת לקריאה ממרחק ולניווט באמצעות שלט רחוק או בקר משחק. במצב אוטומטי, היא מופעלת בטלוויזיות ובקונסולות משחקים. שינוי ההגדרה טוען מחדש את האפליקציה."
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
@@ -3208,9 +3208,8 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "פריטים ישנים יותר ייטענו מהשרת. ללא חיבור יוצג כל מה שנשמר."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
-msgstr "פתיחה"
+msgstr "מופעל"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -5842,9 +5841,8 @@ msgid "Turns it on or off for what is playing."
 msgstr "הפעלה או כיבוי עבור התוכן המתנגן."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
-msgstr "פריסת פרקים"
+msgstr "תצוגה מותאמת לטלוויזיה"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
