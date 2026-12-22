@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-16 20:39+0100\n"
-"PO-Revision-Date: 2026-12-20 15:54+0000\n"
+"PO-Revision-Date: 2026-12-22 18:52+0000\n"
 "Last-Translator: Nicola Bortoletto <translate@nicolabortoletto.com>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/aiostreams/web-app/it/>\n"
 "Language: it\n"
@@ -2493,7 +2493,7 @@ msgstr "Grande"
 
 #: src/app/settings/interface.tsx
 msgid "Larger, for reading from across the room and moving around with a remote or controller. Automatic uses it on TVs and games consoles. The app reloads to change it."
-msgstr ""
+msgstr "Più grande, per leggere da lontano nella stanza e spostarsi con telecomando o controller. L'opzione Automatico la usa su TV e console per videogiochi. L'app si ricarica per cambiare l'impostazione."
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/new-app-notice.tsx
@@ -3208,9 +3208,8 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "I meno recenti attendono invece il server. In assenza di connessione, vengono mostrati tutti i contenuti salvati."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
-msgstr "Apri"
+msgstr "Attivo"
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -5842,9 +5841,8 @@ msgid "Turns it on or off for what is playing."
 msgstr "Lo attiva o lo disattiva per il contenuto in riproduzione."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
-msgstr "Layout degli episodi"
+msgstr "Layout TV"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
