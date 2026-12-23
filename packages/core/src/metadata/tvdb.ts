@@ -236,28 +236,47 @@ export class TVDBMetadata {
     seriesId: number,
     rawName: string,
     aliases: MetadataTitle[],
-    originalLanguage?: string
+    originalLanguage?: string,
+    nameTranslations: string[] = []
   ): Promise<{ title: string; titles: MetadataTitle[] }> {
+    let title = rawName;
+    const titles: MetadataTitle[] = [];
     if (originalLanguage && originalLanguage !== 'eng') {
       try {
         const engName = await this.api.getSeriesTranslation(seriesId, 'eng');
-        if (engName && engName !== rawName) {
-          return {
-            title: engName,
-            titles: [
-              {
-                title: rawName,
-                language: iso6392ToIso6391(originalLanguage) || undefined,
-              },
-              ...aliases,
-            ],
-          };
-        }
+        if (engName && engName !== rawName) title = engName;
       } catch {
         // fall through to the raw name
       }
     }
-    return { title: rawName, titles: aliases };
+    if (title !== rawName) {
+      titles.push({
+        title: rawName,
+        language: iso6392ToIso6391(originalLanguage || '') || undefined,
+      });
+    }
+    // Arabic translation: helps Arabic search find non-Arabic originals under their
+    // Arabic title (e.g. Turkish dramas), while English stays the primary query title.
+    if (
+      originalLanguage !== 'ara' &&
+      originalLanguage !== 'ar' &&
+      nameTranslations.some((code) => /^ar(?:a)?$/i.test(code))
+    ) {
+      try {
+        const arabicName = await this.api.getSeriesTranslation(seriesId, 'ara');
+        if (
+          arabicName &&
+          arabicName !== title &&
+          arabicName !== rawName &&
+          !aliases.some((alias) => alias.title === arabicName)
+        ) {
+          titles.push({ title: arabicName, language: 'ar' });
+        }
+      } catch {
+        // no Arabic translation on TVDB
+      }
+    }
+    return { title, titles: [...titles, ...aliases] };
   }
 
   public async validateApiKey() {
@@ -358,7 +377,8 @@ export class TVDBMetadata {
             title: a.name,
             language: iso6392ToIso6391(a.language) || undefined,
           })),
-          series.originalLanguage
+          series.originalLanguage,
+          series.nameTranslations
         );
         return {
           title,
@@ -412,7 +432,8 @@ export class TVDBMetadata {
             title: a.name,
             language: iso6392ToIso6391(a.language) || undefined,
           })),
-          series.originalLanguage
+          series.originalLanguage,
+          series.nameTranslations
         );
         return {
           title,

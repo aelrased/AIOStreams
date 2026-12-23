@@ -50,6 +50,7 @@ import {
 } from '../utils/general.js';
 import { MetadataService } from '../../metadata/service.js';
 import { MetadataTitle, TitleConflict } from '../../metadata/utils.js';
+import { containsArabic } from '../../parser/arabic.js';
 import { stripTitleDisambiguators } from '../../metadata/conflicts.js';
 import { countryToReleaseTag } from '../../utils/countries.js';
 import type { Logger } from '../../logging/logger.js';
@@ -78,6 +79,8 @@ export interface SearchMetadata extends TitleMetadata {
   resolvedSeasonFirstEpisode?: number;
   /** Scene-mapping search titles, best (non-identity) first. */
   sceneTitles?: string[];
+  /** Ordered Arabic/Franco/elCinema search spellings. */
+  arabicTitles?: string[];
   titleConflicts?: TitleConflict[];
 }
 
@@ -503,10 +506,43 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
       titles = [metadata.primaryTitle];
     }
 
-    // Drop non-Latin-script titles from queries
+    // Arabic title search: include Franco/elCinema/Arabic aliases with the default
+    // title selection so Arabic releases are found alongside the English primary title.
+    const arabicSearchEnabled =
+      appConfig.builtins.scrape.arabicSearch !== false;
+    if (
+      arabicSearchEnabled &&
+      metadata.arabicTitles?.length &&
+      (!titleLangs?.length ||
+        titleLangs.includes('default') ||
+        titleLangs.includes('ar'))
+    ) {
+      const seenTitles = new Set(titles.map((title) => normaliseTitle(title)));
+      const extraLimit = Math.max(4, appConfig.builtins.scrape.titleLimit ?? 3);
+      let added = 0;
+      for (const raw of metadata.arabicTitles) {
+        if (added >= extraLimit) break;
+        const cleaned = cleanTitle(raw);
+        const norm = normaliseTitle(cleaned);
+        if (!cleaned || seenTitles.has(norm)) continue;
+        seenTitles.add(norm);
+        titles.push(cleaned);
+        added++;
+      }
+    }
+
+    // Drop non-Latin-script titles from queries (Arabic titles stay when Arabic search is on)
     if (appConfig.builtins.scrape.latinQueriesOnly) {
       const latin = titles.filter(isPredominantlyLatin);
-      if (latin.length > 0) titles = latin;
+      const arabic = arabicSearchEnabled
+        ? titles.filter((title) => containsArabic(title))
+        : [];
+      if (latin.length > 0 || arabic.length > 0) {
+        titles = [
+          ...latin,
+          ...arabic.filter((title) => !latin.includes(title)),
+        ];
+      }
     }
 
     const titlePlaceholder = '<___title___>';
@@ -796,6 +832,7 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
       tvdbSeason: metadata.tvdbSeason,
       tvdbEpisode: metadata.tvdbEpisode,
       sceneTitles: metadata.sceneTitles,
+      arabicTitles: metadata.arabicTitles,
       country: metadata.country,
       titleConflicts: metadata.titleConflicts,
     };

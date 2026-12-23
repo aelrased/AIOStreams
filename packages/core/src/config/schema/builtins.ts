@@ -317,6 +317,16 @@ export const builtinsSchema = {
       requiresRestart: false,
       secret: false,
     },
+    arabicSearch: {
+      schema: z.boolean(),
+      default: true,
+      label: 'Arabic title search',
+      description:
+        'Include Arabic, Franco and elCinema title aliases in built-in addon queries and release matching; Arabic-script titles are kept even when Latin-only queries is enabled.',
+      env: 'BUILTIN_SCRAPE_ARABIC_SEARCH',
+      requiresRestart: false,
+      secret: false,
+    },
     latinQueriesOnly: {
       schema: z.boolean(),
       default: true,

@@ -9,6 +9,7 @@ export type MetadataSource =
   | 'tvdb'
   | 'skyhook'
   | 'trakt'
+  | 'elcinema'
   | 'cinemeta'
   | 'imdbSuggestion'
   | 'tmdbEpisode'
@@ -106,6 +107,7 @@ const TITLE_ORDER: readonly {
   { source: 'tvdb', kind: 'aliases' },
   { source: 'skyhook', kind: 'aliases' },
   { source: 'trakt', kind: 'aliases' },
+  { source: 'elcinema', kind: 'aliases' },
   { source: 'scene', kind: 'aliases' },
 ];
 

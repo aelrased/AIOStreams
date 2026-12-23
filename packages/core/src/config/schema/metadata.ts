@@ -97,6 +97,18 @@ export const metadataSchema = {
       secret: false,
     },
   },
+  elcinema: {
+    enabled: {
+      schema: z.boolean(),
+      default: true,
+      label: 'elCinema Arabic title bridge',
+      description:
+        'Look up Arabic/Franco spellings of titles on elCinema and include them in search queries and release matching.',
+      env: 'ELCINEMA_ENABLED',
+      requiresRestart: false,
+      secret: false,
+    },
+  },
   titleConflicts: {
     enabled: {
       schema: z.boolean(),

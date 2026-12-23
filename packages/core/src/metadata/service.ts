@@ -39,6 +39,7 @@ import {
 import { SceneMappingDataset } from './scene-mappings.js';
 import { resolveCrossProviderIds } from './id-resolution.js';
 import { SkyhookMetadata } from './skyhook.js';
+import { enrichArabicTitles } from './arabic-search.js';
 
 const logger = createLogger('metadata-service');
 
@@ -443,6 +444,32 @@ export class MetadataService {
             const mediaType = type === 'movie' ? 'movie' : 'series';
             let merged = mergeMetadata(contributions, mediaType);
 
+            // Arabic/Franco/elCinema aliases: Arabic works are often indexed by their Arabic or
+            // Franco release names while metadata providers name them in English/Latin.
+            let arabicTitles: string[] | undefined;
+            if (appConfig.metadata.elcinema?.enabled !== false) {
+              try {
+                const enrichment = await enrichArabicTitles({
+                  title: merged.title,
+                  titles: merged.titles,
+                  originalLanguage: merged.originalLanguage,
+                  country: merged.country,
+                  year: merged.year,
+                });
+                arabicTitles = enrichment.arabicTitles.length
+                  ? enrichment.arabicTitles
+                  : undefined;
+                if (enrichment.aliases.length) {
+                  contributions.elcinema = { aliases: enrichment.aliases };
+                  merged = mergeMetadata(contributions, mediaType);
+                }
+              } catch (error) {
+                logger.debug(
+                  `Arabic title enrichment failed for ${id.fullId}: ${error}`
+                );
+              }
+            }
+
             // series only: movie results carry a year already
             let titleConflictsPromise: Promise<TitleConflict[]> | undefined;
             if (
@@ -620,8 +647,7 @@ export class MetadataService {
                     }
                   : undefined;
               let tvdbEp:
-                | { airDate?: string; titles: MetadataTitle[] }
-                | undefined;
+                { airDate?: string; titles: MetadataTitle[] } | undefined;
               if (tvdbEpisodes.status === 'fulfilled' && tvdbEpisodes.value) {
                 const match = tvdbEpisodes.value.find(
                   (e) => e.number === episodeNumber
@@ -640,8 +666,7 @@ export class MetadataService {
                 }
               }
               let skyhookEp:
-                | { airDate?: string; titles: MetadataTitle[] }
-                | undefined;
+                { airDate?: string; titles: MetadataTitle[] } | undefined;
               if (skyhookShow.status === 'fulfilled' && skyhookShow.value) {
                 for (const episode of skyhookShow.value.episodes ?? []) {
                   if (episode.seasonNumber !== seasonNumber) continue;
@@ -876,6 +901,7 @@ export class MetadataService {
               resolvedSeasonFirstEpisode:
                 episodeFacts?.resolvedSeasonFirstEpisode,
               sceneTitles,
+              arabicTitles,
             };
             logger.debug(
               `Found metadata for ${id.fullId} in ${getTimeTakenSincePoint(start)}`,

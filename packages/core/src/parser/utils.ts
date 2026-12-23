@@ -6,6 +6,7 @@ import {
   getLanguageDisplayName,
 } from '../utils/index.js';
 import { MetadataTitle } from '../metadata/utils.js';
+import { arabicNormalized, containsArabic, normalizeDigits } from './arabic.js';
 
 const logger = createLogger('parser');
 
@@ -383,9 +384,23 @@ function collapseDigraphs(text: string): string {
     .replace(/aa/g, 'a');
 }
 
+function prepareArabicTitle(title: string): string {
+  if (!containsArabic(title)) return title;
+  return normalizeDigits(arabicNormalized(title))
+    .replace(
+      /^(?:فيلم|افلام|أفلام|مسلسل|مسلسلات|مسرحيه|مسرحية|برنامج|وثائقي)\s+/u,
+      ''
+    )
+    .replace(
+      /\s+(?:مترجم|مترجمة|مدبلج|مدبلجة|كامل|كاملة|اونلاين|أونلاين|اون\s*لاين)\s*$/u,
+      ''
+    );
+}
+
 export function normaliseTitle(title: string) {
+  const prepared = prepareArabicTitle(title);
   return collapseDigraphs(
-    foldToAscii(title)
+    foldToAscii(prepared)
       .replace(/&/g, 'and')
       .replace(/[^\p{L}\p{N}+]/gu, '')
       .toLowerCase()
@@ -393,7 +408,7 @@ export function normaliseTitle(title: string) {
 }
 
 export function cleanTitle(title: string, language?: string) {
-  return foldToAscii(title, language)
+  return foldToAscii(prepareArabicTitle(title), language)
     .replace(/[♪♫★☆♡♥\-;:/\\_|~·–—]/g, ' ')
     .replace(/&/g, 'and')
     .replace(/[^\p{L}\p{N}\s]/gu, '') // Remove remaining special chars

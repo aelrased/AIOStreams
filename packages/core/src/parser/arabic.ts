@@ -1,0 +1,553 @@
+/**
+ * Arabic, Franco (Arabizi) and Latin-diacritic title handling for search aliases and
+ * release-title matching. Pure and synchronous; the elCinema lookup lives in
+ * `../metadata/elcinema.ts`. Variants are only used for search/matching, never shown.
+ */
+
+const MAX_VARIANTS = 8;
+
+/** True when the title contains Arabic-script letters. */
+export function containsArabic(value: string): boolean {
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (code >= 0x0600 && code <= 0x06ff) return true;
+  }
+  return false;
+}
+
+/**
+ * Arabic normalization: no diacritics/tatweel, unified hamzas, `ى→ي`, `ة→ه`, spaces collapsed.
+ */
+export function arabicNormalized(value: string): string {
+  let out = '';
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (
+      code === 0x0640 ||
+      (code >= 0x064b && code <= 0x065f) ||
+      code === 0x0670 ||
+      (code >= 0x06d6 && code <= 0x06ed)
+    ) {
+      continue;
+    }
+    if (char === 'ؤ' || char === 'أ' || char === 'إ' || char === 'ٱ')
+      out += 'ا';
+    else if (char === 'ى') out += 'ي';
+    else if (char === 'ة') out += 'ه';
+    else out += char;
+  }
+  return out.split(/\s+/).filter(Boolean).join(' ');
+}
+
+/** Arabic-Indic digits to ASCII digits (`٠١٢…` / `۰۱۲…`). */
+export function normalizeDigits(value: string): string {
+  let out = '';
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (code >= 0x0660 && code <= 0x0669)
+      out += String.fromCharCode(0x30 + code - 0x0660);
+    else if (code >= 0x06f0 && code <= 0x06f9)
+      out += String.fromCharCode(0x30 + code - 0x06f0);
+    else out += char;
+  }
+  return out;
+}
+
+function francoChar(char: string): string | undefined {
+  switch (char) {
+    case 'ا':
+    case 'أ':
+    case 'ع':
+      return 'a';
+    case 'إ':
+      return 'i';
+    case 'آ':
+      return 'aa';
+    case 'ب':
+      return 'b';
+    case 'ت':
+    case 'ط':
+      return 't';
+    case 'ث':
+      return 'th';
+    case 'ج':
+      return 'j';
+    case 'ح':
+      return 'h';
+    case 'خ':
+      return 'kh';
+    case 'د':
+      return 'd';
+    case 'ذ':
+      return 'dh';
+    case 'ر':
+      return 'r';
+    case 'ز':
+      return 'z';
+    case 'س':
+    case 'ص':
+      return 's';
+    case 'ش':
+      return 'sh';
+    case 'ض':
+      return 'd';
+    case 'ظ':
+      return 'z';
+    case 'غ':
+      return 'gh';
+    case 'ف':
+      return 'f';
+    case 'ق':
+      return 'q';
+    case 'ك':
+      return 'k';
+    case 'ل':
+      return 'l';
+    case 'م':
+      return 'm';
+    case 'ن':
+      return 'n';
+    case 'ه':
+      return 'h';
+    case 'و':
+      return 'w';
+    case 'ي':
+      return 'ee';
+    case 'ة':
+    case 'ى':
+      return 'a';
+    case 'ء':
+      return '';
+    case 'ئ':
+      return 'i';
+    case 'ؤ':
+      return 'u';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Arabizi (Franco) spellings of an Arabic title: base form, joined, hyphenated, `Al↔El` and the
+ * common letter swaps (`ee→i`, `j→g`, `q→k`, `kh→k`, `gh→g`, `w→wa`). Empty when there is no
+ * Arabic script.
+ */
+export function francoVariants(value: string): string[] {
+  if (!containsArabic(value)) return [];
+  const cleaned = arabicNormalized(value);
+  let hadArticle = false;
+  let body = cleaned;
+  if (cleaned.startsWith('ال')) {
+    const rest = cleaned.slice(2).trimStart();
+    if (rest.trim()) {
+      hadArticle = true;
+      body = rest;
+    }
+  }
+  let transliterated = '';
+  for (const char of body) {
+    const latin = francoChar(char);
+    if (latin !== undefined) transliterated += latin;
+    else if (/[\p{L}\p{N}]/u.test(char)) transliterated += char;
+    else if (/\s/.test(char) || char === '-' || char === '.' || char === '_')
+      transliterated += ' ';
+  }
+  let words = transliterated.split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  if (hadArticle) {
+    const first = words[0] ?? '';
+    if (first) words[0] = first.charAt(0).toUpperCase() + first.slice(1);
+    words = ['Al', ...words];
+  }
+  const base = words.join(' ');
+  const out: string[] = [];
+  const push = (candidate: string) => {
+    const trimmed = candidate.trim();
+    if (trimmed && !out.includes(trimmed)) out.push(trimmed);
+  };
+  push(base);
+  push(base.replace(/ /g, ''));
+  push(base.replace(/ /g, '-'));
+  if (base.startsWith('Al ')) push(`El ${base.slice(3)}`);
+  else if (base.startsWith('El ')) push(`Al ${base.slice(3)}`);
+  push(base.replace(/ee/g, 'i'));
+  push(base.replace(/j/g, 'g'));
+  push(base.replace(/q/g, 'k'));
+  push(base.replace(/kh/g, 'k').replace(/gh/g, 'g'));
+  push(base.replace(/w/g, 'wa'));
+  return out.slice(0, MAX_VARIANTS);
+}
+
+function foldChar(char: string): string | undefined {
+  const lower = char.toLowerCase().charAt(0);
+  const code = lower.codePointAt(0) ?? 0;
+  if (code >= 0x00e0 && code <= 0x00e5) return 'a';
+  if (lower === 'ā' || lower === 'ă' || lower === 'ą' || lower === 'ǎ')
+    return 'a';
+  if (lower === 'æ') return 'ae';
+  if (
+    lower === 'ç' ||
+    lower === 'ć' ||
+    lower === 'ĉ' ||
+    lower === 'ċ' ||
+    lower === 'č'
+  )
+    return 'c';
+  if (lower === 'ď' || lower === 'đ' || lower === 'ð') return 'd';
+  if (
+    (code >= 0x00e8 && code <= 0x00eb) ||
+    lower === 'ē' ||
+    lower === 'ĕ' ||
+    lower === 'ė' ||
+    lower === 'ę' ||
+    lower === 'ě'
+  ) {
+    return 'e';
+  }
+  if (lower === 'ĝ' || lower === 'ğ' || lower === 'ġ' || lower === 'ģ')
+    return 'g';
+  if (lower === 'ĥ' || lower === 'ħ') return 'h';
+  if (
+    (code >= 0x00ec && code <= 0x00ef) ||
+    lower === 'ĩ' ||
+    lower === 'ī' ||
+    lower === 'ĭ' ||
+    lower === 'į' ||
+    lower === 'ı'
+  ) {
+    return 'i';
+  }
+  if (lower === 'ĵ') return 'j';
+  if (lower === 'ķ') return 'k';
+  if (
+    lower === 'ĺ' ||
+    lower === 'ļ' ||
+    lower === 'ľ' ||
+    lower === 'ŀ' ||
+    lower === 'ł'
+  )
+    return 'l';
+  if (
+    lower === 'ñ' ||
+    lower === 'ń' ||
+    lower === 'ņ' ||
+    lower === 'ň' ||
+    lower === 'ŋ'
+  )
+    return 'n';
+  if (
+    (code >= 0x00f2 && code <= 0x00f6) ||
+    lower === 'ø' ||
+    lower === 'ō' ||
+    lower === 'ŏ' ||
+    lower === 'ő' ||
+    lower === 'ơ'
+  ) {
+    return 'o';
+  }
+  if (lower === 'œ') return 'oe';
+  if (lower === 'ŕ' || lower === 'ř') return 'r';
+  if (lower === 'ś' || lower === 'ŝ' || lower === 'ş' || lower === 'š')
+    return 's';
+  if (lower === 'ß') return 'ss';
+  if (lower === 'ť' || lower === 'ț') return 't';
+  if (lower === 'þ') return 'th';
+  if (
+    (code >= 0x00f9 && code <= 0x00fc) ||
+    lower === 'ũ' ||
+    lower === 'ū' ||
+    lower === 'ŭ' ||
+    lower === 'ů' ||
+    lower === 'ű' ||
+    lower === 'ų'
+  ) {
+    return 'u';
+  }
+  if (lower === 'ý' || lower === 'ÿ' || lower === 'ŷ') return 'y';
+  if (lower === 'ź' || lower === 'ż' || lower === 'ž') return 'z';
+  return undefined;
+}
+
+/** Lowercase Latin folding without diacritics (`Amélie` → `amelie`, `Kış` → `kis`). */
+export function latinFolded(value: string): string {
+  let out = '';
+  for (const char of value) {
+    const folded = foldChar(char);
+    out += folded ?? char.toLowerCase();
+  }
+  return out.split(/\s+/).filter(Boolean).join(' ');
+}
+
+/** Every spelling worth asking an indexer for, the title itself first, deduplicated. */
+export function variants(title: string): string[] {
+  const trimmed = title.trim();
+  if (!trimmed) return [];
+  const out: string[] = [trimmed];
+  const push = (candidate: string) => {
+    const value = candidate.trim();
+    if (value && !out.includes(value)) out.push(value);
+  };
+  if (containsArabic(trimmed)) {
+    push(arabicNormalized(trimmed));
+    for (const franco of francoVariants(trimmed)) push(franco);
+  }
+  const folded = latinFolded(trimmed);
+  if (!containsArabic(trimmed) && folded !== trimmed.toLowerCase())
+    push(folded);
+  return out.slice(0, MAX_VARIANTS);
+}
+
+/**
+ * Extra search spellings of an original-language title with an appended translated subtitle
+ * (`Kuma - The Other Wife` → also `Kuma`, `Leyla: Hayat...` → also `Leyla`).
+ */
+export function originalTitleForms(original: string): string[] {
+  const trimmed = original.trim();
+  if (!trimmed) return [];
+  const out = [trimmed];
+  for (const separator of [' - ', ' – ', ': ', ':']) {
+    const index = trimmed.indexOf(separator);
+    if (index <= 0) continue;
+    const head = trimmed.slice(0, index).trim();
+    if (head && !out.includes(head)) out.push(head);
+  }
+  return out;
+}
+
+/** Letters-and-digits-only lowercase form of a title, for exact comparisons. */
+export function plainTitle(value: string): string {
+  let out = '';
+  for (const char of value) {
+    if (/[a-z0-9]/i.test(char)) out += char.toLowerCase();
+  }
+  return out;
+}
+
+/** Consonant skeleton tokens: articles/stopwords dropped, phonetic folds applied, vowels removed. */
+export function skeletonTokens(value: string): string[] {
+  const STOP = new Set([
+    'the',
+    'a',
+    'an',
+    'of',
+    'and',
+    'les',
+    'de',
+    'la',
+    'al',
+    'el',
+  ]);
+  const replacements: Array<[RegExp, string]> = [
+    [/ph/g, 'f'],
+    [/kh/g, 'k'],
+    [/gh/g, 'g'],
+    [/sh/g, 's'],
+    [/ch/g, 's'],
+    [/th/g, 't'],
+    [/dh/g, 'd'],
+    [/ou/g, 'o'],
+    [/oo/g, 'o'],
+    [/ow/g, 'o'],
+    [/ee/g, 'i'],
+    [/ei/g, 'i'],
+    [/ie/g, 'i'],
+    [/ey/g, 'i'],
+    [/ah/g, 'a'],
+    [/aa/g, 'a'],
+  ];
+  const tokens: string[] = [];
+  for (const raw of arabicNormalized(value).split(/[^\p{L}\p{N}]+/u)) {
+    if (!raw) continue;
+    let token = latinFolded(raw);
+    for (const [pattern, replacement] of replacements)
+      token = token.replace(pattern, replacement);
+    token = token.replace(/[qcjuy]/g, (char) => {
+      if (char === 'q' || char === 'c') return 'k';
+      if (char === 'j') return 'g';
+      if (char === 'u') return 'o';
+      return 'i';
+    });
+    if (token.length > 4) {
+      if (token.startsWith('al')) token = token.slice(2);
+      else if (token.startsWith('el')) token = token.slice(2);
+    }
+    if (STOP.has(token)) continue;
+    let skeleton = '';
+    let previous: string | undefined;
+    for (const char of token) {
+      if ('aeiou'.includes(char)) continue;
+      if (char !== previous) skeleton += char;
+      previous = char;
+    }
+    if (skeleton) tokens.push(skeleton);
+  }
+  return tokens;
+}
+
+function editDistance(a: string, b: string): number {
+  const left = [...a];
+  const right = [...b];
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 0; i < left.length; i++) {
+    const current = [i + 1];
+    for (let j = 0; j < right.length; j++) {
+      const insertion = (previous[j + 1] ?? 0) + 1;
+      const deletion = (current[j] ?? 0) + 1;
+      const substitution = (previous[j] ?? 0) + (left[i] === right[j] ? 0 : 1);
+      current.push(Math.min(insertion, deletion, substitution));
+    }
+    previous = current;
+  }
+  return previous[right.length] ?? 0;
+}
+
+function fuzzyToken(a: string, b: string): boolean {
+  if (a === b) return true;
+  const longest = Math.max([...a].length, [...b].length);
+  const allowed = longest >= 6 ? 2 : longest >= 4 ? 1 : 0;
+  return allowed > 0 && editDistance(a, b) <= allowed;
+}
+
+function orderedPrefix(short: string[], long: string[]): boolean {
+  return (
+    short.length > 0 &&
+    short.length <= long.length &&
+    short.every((token, index) => fuzzyToken(token, long[index] ?? ''))
+  );
+}
+
+/** Whether wanted and release skeleton tokens cover each other from the start. */
+export function skeletonCovers(wanted: string[], release: string[]): boolean {
+  if (!wanted.length || !release.length) return false;
+  return orderedPrefix(wanted, release) || orderedPrefix(release, wanted);
+}
+
+const TECHNICAL_TOKENS = new Set([
+  'web',
+  'webdl',
+  'webrip',
+  'web-dl',
+  'bluray',
+  'blu',
+  'ray',
+  'brrip',
+  'hdtv',
+  'hdrip',
+  'dvdrip',
+  'hevc',
+  'avc',
+  'xvid',
+  'aac',
+  'ddp',
+  'dd',
+  'complete',
+  'season',
+  'episode',
+  'series',
+  'mkv',
+  'mp4',
+]);
+
+function isTechnicalToken(token: string): boolean {
+  return /[0-9]/.test(token) || TECHNICAL_TOKENS.has(token);
+}
+
+function titleWordTokens(value: string): string[] {
+  return value
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((token) => token.toLowerCase());
+}
+
+const AUDIO_QUALIFIERS = new Set([
+  'arabic',
+  'turkish',
+  'english',
+  'french',
+  'spanish',
+  'german',
+  'italian',
+  'hindi',
+  'urdu',
+  'persian',
+  'farsi',
+  'korean',
+  'japanese',
+  'chinese',
+  'russian',
+  'portuguese',
+  'latin',
+  'dual',
+  'multi',
+  'dub',
+  'dubbed',
+  'sub',
+  'subs',
+  'subbed',
+  'subtitle',
+  'subtitles',
+  'audio',
+]);
+
+const RELEASE_PREFIX_WORDS = new Set([
+  'فيلم',
+  'افلام',
+  'مسلسل',
+  'مسلسلات',
+  'مسرحيه',
+  'برنامج',
+  'وثائقي',
+]);
+
+function releaseTitleTokens(value: string): string[] {
+  const out: string[] = [];
+  for (const token of titleWordTokens(arabicNormalized(value))) {
+    if (isTechnicalToken(token)) break;
+    if (!out.length && RELEASE_PREFIX_WORDS.has(token)) continue;
+    out.push(token);
+  }
+  while (out.length && AUDIO_QUALIFIERS.has(out[out.length - 1] ?? ''))
+    out.pop();
+  return out;
+}
+
+/**
+ * Whether a release name can be the searched title: exact plain match with any spelling, or a
+ * consonant-skeleton match aligned from the start (Franco vs voweled names, packs without the
+ * title's tail).
+ */
+export function titleMatches(
+  bases: readonly string[],
+  releaseTitle: string
+): boolean {
+  const expanded: string[] = [];
+  for (const base of bases) {
+    for (const variant of variants(base)) {
+      if (!expanded.includes(variant)) expanded.push(variant);
+    }
+  }
+  const plainRelease = plainTitle(releaseTitle);
+  if (
+    expanded.some((base) => {
+      const plain = plainTitle(base);
+      return Boolean(plain) && plain === plainRelease;
+    })
+  ) {
+    return true;
+  }
+  const leadingTokens = releaseTitleTokens(releaseTitle);
+  const leading = skeletonTokens(leadingTokens.join(' '));
+  if (!leading.length) return false;
+  return expanded.some((base) => {
+    const wanted = skeletonTokens(base);
+    const rawWanted = titleWordTokens(base);
+    if (!wanted.length || !rawWanted.length) return false;
+    if (wanted.length === 1) {
+      if (leading[0] !== wanted[0]) return false;
+      if (rawWanted.length > 1) return leading.length === 1;
+      return leading.filter((token) => token === wanted[0]).length === 1;
+    }
+    if (rawWanted.length > 1 && leading.length > wanted.length) return false;
+    return skeletonCovers(wanted, leading);
+  });
+}

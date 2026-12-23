@@ -117,4 +117,6 @@ export interface Metadata {
   resolvedSeasonFirstEpisode?: number;
   /** Scene-mapping search titles for this series, best (non-identity) first. */
   sceneTitles?: string[];
+  /** Ordered Arabic/Franco/elCinema search spellings for Arabic-related works. */
+  arabicTitles?: string[];
 }
