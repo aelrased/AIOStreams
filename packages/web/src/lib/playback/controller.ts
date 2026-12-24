@@ -24,8 +24,7 @@ export interface Track {
   /** A smaller line under the label. */
   detail?: string;
   lang?: string;
-  /** One of the file's own, rather than one loaded beside it. */
-  file?: boolean;
+  origin?: 'file' | 'server' | 'added';
   /** A subtitle's title and flags, which its type is read from. */
   facts?: SubtitleFacts;
 }
@@ -123,6 +122,18 @@ export type SyncOutcome = { asked: boolean } & (
 
 export type SyncStatus = 'hand' | 'synced' | 'retimed' | 'unmatched' | 'speed';
 
+export interface PlayerStats {
+  pages: Track[];
+  page: string | null;
+  show(page: string | null): void;
+  /** The shown page's, for a player that doesn't draw its own. */
+  rows: Live<StatsRow[] | undefined>;
+}
+
+/** Shows the first page of statistics, or hides them. */
+export const toggleStats = (stats: PlayerStats) =>
+  stats.show(stats.page ? null : stats.pages[0].id);
+
 /** One set of controls over whichever player the page runs in. */
 export interface PlayerController {
   state: PlayerState;
@@ -170,13 +181,7 @@ export interface PlayerController {
   setFrame?: (frame: VideoFrame | null) => void;
   /** The file's chapters, where the player reads them. */
   chapters?: Chapter[];
-  /** `rows` are the shown page's, for a player that doesn't draw its own. */
-  stats?: {
-    pages: Track[];
-    page: string | null;
-    show(page: string | null): void;
-    rows: Live<StatsRow[] | undefined>;
-  };
+  stats?: PlayerStats;
   /** Loads a subtitle file from this device; `types` are the extensions it reads. */
   subtitleFiles?: {
     types: readonly string[];
@@ -218,6 +223,8 @@ export interface PlayerOptions {
   headers?: Record<string, string>;
   startMs: number;
   onEnded(): void;
+  /** The title's own, to tell a clip played in its place. */
+  runtimeMs?: number;
   prefs: PlaybackPrefs;
   subtitleStyle?: SubtitleStyle;
   /** Where an external subtitle is, when not the server's address, as for a download. */
@@ -284,6 +291,21 @@ interface RowFacts extends SubtitleFacts {
   lang?: string | null;
 }
 
+export function subtitleTypeLabel(track: SubtitleFacts): string | undefined {
+  switch (subtitleType(track)) {
+    case 'sdh':
+      return t`SDH`;
+    case 'forced':
+      return t`Forced`;
+    case 'signs':
+      return t`Signs and songs`;
+    case 'commentary':
+      return t`Commentary`;
+    default:
+      return undefined;
+  }
+}
+
 export function trackRow(
   track: RowFacts,
   kind: 'audio' | 'subtitle',
@@ -298,17 +320,7 @@ export function trackRow(
     )
       ? title
       : undefined;
-  const type = kind === 'subtitle' ? subtitleType(track) : undefined;
-  const typeLabel =
-    type === 'sdh'
-      ? t`SDH`
-      : type === 'forced'
-        ? t`Forced`
-        : type === 'signs'
-          ? t`Signs and songs`
-          : type === 'commentary'
-            ? t`Commentary`
-            : undefined;
+  const typeLabel = kind === 'subtitle' ? subtitleTypeLabel(track) : undefined;
   return {
     label: [language ?? t`Unknown language`, typeLabel]
       .filter(Boolean)

@@ -16,7 +16,8 @@ import {
   closePlayback,
   expandPlayback,
 } from '@/lib/playback/session';
-import { useDock } from '@/lib/playback/dock';
+import { setDockedVideoShown, useDock } from '@/lib/playback/dock';
+import { useVideoHole, type Box } from '@/lib/playback/video-hole';
 import { useDocumentPip } from '@/lib/playback/document-pip';
 import { settings, useSetting, type MiniCorner } from '@/lib/settings';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
@@ -37,13 +38,6 @@ const BAR_RADIUS = 10;
 const MARGIN = 16;
 const SLOP = 8;
 const SWIPE = 40;
-
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 export type MiniVideoPlace = React.CSSProperties;
 
@@ -668,14 +662,18 @@ function useBoxOf(el: HTMLElement): Box {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     observer.observe(document.documentElement);
-    document.addEventListener('scroll', measure, {
+    const scrolled = (e: Event) => {
+      const box = e.target === document ? document.scrollingElement : e.target;
+      if (box instanceof Node && box.contains(el)) measure();
+    };
+    document.addEventListener('scroll', scrolled, {
       capture: true,
       passive: true,
     });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      document.removeEventListener('scroll', measure, { capture: true });
+      document.removeEventListener('scroll', scrolled, { capture: true });
     };
   }, [el]);
   return box;
@@ -689,10 +687,11 @@ function DockedPlayer({
   onVideoPlace,
 }: MiniPlayerProps & { dock: HTMLElement }) {
   const box = useBoxOf(dock);
-  const covered = useCovered(box);
   const loading = useLoading(player);
-  const [radius] = React.useState(
-    () => parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 0
+  const shown = !error && !loading && box.width > 0;
+  const radius = React.useMemo(
+    () => parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 0,
+    [dock]
   );
   const setFrame = player?.setFrame;
   const latestSetFrame = React.useRef(setFrame);
@@ -701,19 +700,23 @@ function DockedPlayer({
     () => ({
       ...box,
       draggable: false,
-      hidden: covered || !!error || !box.width || loading,
+      // Beneath the page, so what opens over the preview covers it.
+      hidden: true,
       animate: false,
       radius,
       bottomRadius: radius,
       subtitles: true,
     }),
-    [box, covered, error, loading, radius]
+    [box, radius]
   );
   const framed = !!setFrame;
   React.useEffect(() => {
     if (framed) latestSetFrame.current?.(frame);
   }, [framed, frame]);
   React.useEffect(() => () => latestSetFrame.current?.(null), []);
+  useVideoHole(framed && shown ? box : null, radius);
+  React.useLayoutEffect(() => setDockedVideoShown(shown), [shown]);
+  React.useLayoutEffect(() => () => setDockedVideoShown(false), []);
   React.useEffect(
     () =>
       currentHost().videoFrame?.((m) => {
@@ -727,9 +730,9 @@ function DockedPlayer({
       height: box.height,
       transform: `translate(${box.x}px, ${box.y}px)`,
       borderRadius: `${radius}px`,
-      opacity: loading ? 0 : undefined,
+      opacity: shown ? undefined : 0,
     });
-  }, [onVideoPlace, box, radius, loading]);
+  }, [onVideoPlace, box, radius, shown]);
   return (
     <div
       data-ui="docked-player"

@@ -115,9 +115,11 @@ export function ownsKey(el: Element | null, input: string): boolean {
   return false;
 }
 
+export const topDialog = (): Element | null => openDialogs().at(-1) ?? null;
+
 /** The open dialog on top, or the page. */
 function scope(): Element {
-  return openDialogs().at(-1) ?? document.body;
+  return topDialog() ?? document.body;
 }
 
 /** Out of reach by its markup alone, before anything is measured. */
@@ -137,8 +139,23 @@ const rectOf = (el: HTMLElement) => {
 const shifted = (r: DOMRect, x: number, y: number) =>
   new DOMRect(r.x + x, r.y + y, r.width, r.height);
 
-/** Scrolls under way around focus during a search, measured from where they end. */
+/** Scrolls under way around what is measured, measured from where they end. */
 let drifts: [Element, number, number][] = [];
+
+function noteDrifts(el: Element): void {
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    const [x, y] = drift(box);
+    if (x || y) drifts.push([box, x, y]);
+  }
+}
+
+/** Where `el` lies once scrolls under way end. */
+export function placeOf(el: HTMLElement): DOMRect {
+  noteDrifts(el);
+  const rect = rectOf(el);
+  drifts = [];
+  return rect;
+}
 
 function settled(el: Element, r: DOMRect): DOMRect {
   let dx = 0;
@@ -154,7 +171,10 @@ function settled(el: Element, r: DOMRect): DOMRect {
   return dx || dy ? shifted(r, dx, dy) : r;
 }
 
-function canFocus(el: HTMLElement, rect = el.getBoundingClientRect()): boolean {
+export function canFocus(
+  el: HTMLElement,
+  rect = el.getBoundingClientRect()
+): boolean {
   if (ruledOut(el) || !rect.width || !rect.height) return false;
   const style = getComputedStyle(el);
   return style.visibility !== 'hidden' && style.pointerEvents !== 'none';
@@ -372,18 +392,21 @@ function nearest(
       scored.push({ ...way, el, rect: to });
   }
   scored.sort((a, b) => a.score - b.score);
+  const within = (box: Element | null) =>
+    box &&
+    pick(
+      scored.filter((way) => box.contains(way.el)),
+      from,
+      rect,
+      dir,
+      sideways
+    );
+  // A tab's panel keeps focus while it has anything that way, though another column lies nearer.
+  const panel = sideways ? null : from.closest('[role=tabpanel]');
   // A box that can still scroll that way keeps focus, as what it scrolled past lies over what's beyond its edge.
   const own = sideways ? null : scrollerToward(from, dir);
   const found =
-    (own &&
-      pick(
-        scored.filter((way) => own.contains(way.el)),
-        from,
-        rect,
-        dir,
-        sideways
-      )) ||
-    pick(scored, from, rect, dir, sideways);
+    within(panel) || within(own) || pick(scored, from, rect, dir, sideways);
   // Something only out of sight or far off that way.
   return found || everything || sideways
     ? found
@@ -580,8 +603,9 @@ function wrapped(from: HTMLElement, dir: Direction): HTMLElement | null {
   if (!grid || (dir !== 'left' && dir !== 'right')) return null;
   let cell: Element | null = from;
   while (cell && cell.parentElement !== grid) cell = cell.parentElement;
+  const onward = getComputedStyle(grid).direction === 'rtl' ? 'left' : 'right';
   const step = (el: Element) =>
-    dir === 'right' ? el.nextElementSibling : el.previousElementSibling;
+    dir === onward ? el.nextElementSibling : el.previousElementSibling;
   for (let next = cell && step(cell); next; next = step(next)) {
     const el = next.matches(FOCUSABLE)
       ? (next as HTMLElement)
@@ -640,13 +664,13 @@ function onScreen(el: HTMLElement): boolean {
 }
 
 export function startOf(root: ParentNode = document): HTMLElement | null {
+  // Not one in a view hidden at this screen's size.
   const mark = [...root.querySelectorAll<HTMLElement>('[data-nav-start]')].find(
-    (m) => !m.closest('[inert]')
+    (m) => !m.closest('[inert]') && m.getClientRects().length > 0
   );
-  const el = mark?.matches(FOCUSABLE)
-    ? mark
-    : mark?.querySelector<HTMLElement>(FOCUSABLE);
-  return el && canFocus(el) ? el : null;
+  if (!mark) return null;
+  if (!mark.matches(FOCUSABLE)) return firstIn(mark);
+  return canFocus(mark) ? mark : null;
 }
 
 /** The page's start, else the first thing on screen in its main content, before any navigation there. */
@@ -663,6 +687,25 @@ function first(root: Element): HTMLElement | null {
     firstIn(root);
   const box = el?.closest<HTMLElement>('[data-nav-enter]');
   return (box && enterAt(box)) ?? el ?? null;
+}
+
+/** What lies nearest where `at` was, keeping to its row. */
+export function nearestTo(at: DOMRect, root: Element): HTMLElement | null {
+  const x = at.x + at.width / 2;
+  const y = at.y + at.height / 2;
+  let best: HTMLElement | null = null;
+  let bestBy = Infinity;
+  for (const el of root.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+    if (ruledOut(el) || !onScreen(el)) continue;
+    const r = rectOf(el);
+    const by =
+      Math.abs(r.x + r.width / 2 - x) + 2 * Math.abs(r.y + r.height / 2 - y);
+    if (by < bestBy && canFocus(el, r)) {
+      best = el;
+      bestBy = by;
+    }
+  }
+  return best;
 }
 
 export function firstIn(box: Element): HTMLElement | null {
@@ -857,6 +900,25 @@ let lastMove: { from: HTMLElement; to: HTMLElement; dir: Direction } | null =
  */
 const cameFrom = new WeakMap<Element, HTMLElement>();
 
+/** Such boxes Back brought focus into, which the next Back goes on from rather than out of. */
+const backedInto = new WeakSet<Element>();
+
+function returnFrom(exit: HTMLElement, dir: Direction): boolean {
+  const came = cameFrom.get(exit);
+  if (!came?.isConnected || !canFocus(came)) return false;
+  moveTo(came, dir);
+  // A jump, not a step, so the other way from there is found afresh.
+  lastMove = null;
+  return true;
+}
+
+/** Back out of a `data-nav-exit` box a move brought focus into, to where it came from. */
+export function backOut(): boolean {
+  const exit = document.activeElement?.closest<HTMLElement>('[data-nav-exit]');
+  const dir = navSide(exit?.dataset.navExit);
+  return !!exit && !!dir && !backedInto.has(exit) && returnFrom(exit, dir);
+}
+
 /**
  * From a page the navigation leads to, its entry there, which Back moves onto
  * first; `data-nav-back` marks the way it lies from the page.
@@ -872,6 +934,18 @@ export function navigationBack(): {
   ].find((el) => el.getClientRects().length);
   if (!nav || !entry || nav.contains(document.activeElement)) return null;
   return { entry, dir: navSide(nav.dataset.navBack)! };
+}
+
+/** From further down a page, the way into its `data-nav-top` box, which Back moves onto before the navigation. */
+export function pageTop(): HTMLElement | null {
+  const from = document.activeElement;
+  if (!(from instanceof HTMLElement)) return null;
+  const top = from
+    .closest('[data-page]')
+    ?.querySelector<HTMLElement>('[data-nav-top]');
+  if (!top || top.contains(from)) return null;
+  const to = firstIn(top);
+  return to && entry(to, from);
 }
 
 /** A side a `data-nav-*` mark names; `start` and `end` follow the page's direction. */
@@ -899,13 +973,7 @@ export function move(dir: Direction): boolean {
   }
   const exit = from.closest<HTMLElement>('[data-nav-exit]');
   const out = navSide(exit?.dataset.navExit) === dir;
-  const came = out ? cameFrom.get(exit!) : undefined;
-  if (came?.isConnected && canFocus(came)) {
-    moveTo(came, dir);
-    // A jump, not a step, so the other way from there is found afresh.
-    lastMove = null;
-    return true;
-  }
+  if (out && returnFrom(exit!, dir)) return true;
   // Going back the way it came returns to where it was.
   const back =
     lastMove?.to === from &&
@@ -914,10 +982,7 @@ export function move(dir: Direction): boolean {
       ? lastMove.from
       : null;
   bars = new Map();
-  for (let box = from.parentElement; box; box = box.parentElement) {
-    const [x, y] = drift(box);
-    if (x || y) drifts.push([box, x, y]);
-  }
+  noteDrifts(from);
   // Any other way stays in such a box, as what it covers lies beside it.
   const within = exit && !out ? exit : root;
   let near = back && canFocus(back) ? back : null;
@@ -952,14 +1017,22 @@ export function move(dir: Direction): boolean {
 }
 
 /** Focuses `to` as a move `dir` would, so the other way comes back. */
-export function moveTo(to: HTMLElement, dir: Direction): void {
+export function moveTo(
+  to: HTMLElement,
+  dir: Direction,
+  { byBack = false }: { byBack?: boolean } = {}
+): void {
   const from = document.activeElement;
+  const box = to.closest<HTMLElement>('[data-nav-exit]');
+  const exit = box && !box.contains(from) && navSide(box.dataset.navExit);
+  if (exit) {
+    if (byBack) backedInto.add(box);
+    else backedInto.delete(box);
+  }
   if (!(from instanceof HTMLElement) || from === document.body) {
     lastMove = null;
     return focusOn(to);
   }
-  const box = to.closest<HTMLElement>('[data-nav-exit]');
-  const exit = box && !box.contains(from) && navSide(box.dataset.navExit);
   if (exit) cameFrom.set(box, from);
   // Into such a box, only its exit leads back.
   lastMove = { from, to, dir: exit ? OPPOSITE[exit] : dir };

@@ -20,11 +20,12 @@ import { webRouter } from './router';
 import { SignInScreen, Unreachable, UserPicker } from './app/sign-in/page';
 import { PageBackground } from './components/shell/layout';
 import { apiBase, JellyfinClient } from './lib/jellyfin/client';
-import { navigate, to } from './lib/paths';
+import { isShown, navigate, to } from './lib/paths';
 import {
   NO_SERVER_INFO,
   ServerInfoProvider,
   useServerInfoQuery,
+  useShareServerInfo,
 } from './lib/jellyfin/server-info';
 import {
   currentServer,
@@ -201,7 +202,8 @@ function Standalone() {
   useShellLinks((raw) => {
     const link = parseAppLink(raw);
     if (!link) return void toast.error(t`The app cannot open that link`);
-    if (link.kind === 'route') return navigate(link.path);
+    if (link.kind === 'route')
+      return navigate(link.path, { replace: isShown(link.path) });
     if (link.kind === 'open') return playInPlace(link.path);
     if (link.kind === 'party') return party.hold(link.invite);
     if (link.kind === 'remote') {
@@ -321,6 +323,7 @@ function Session({
     () => ({ ...(infoQuery.data ?? NO_SERVER_INFO), ...branding }),
     [infoQuery.data, branding]
   );
+  useShareServerInfo(info);
   React.useEffect(() => {
     document.title = info.name || 'AIOStreams';
   }, [info.name]);
