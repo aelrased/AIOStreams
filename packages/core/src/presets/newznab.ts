@@ -194,6 +194,7 @@ export class NewznabPreset extends BuiltinAddonPreset {
       constants.ALTMOUNT_SERVICE,
       constants.NNTP_SERVICE,
       constants.STREMTHRU_NEWZ_SERVICE,
+      constants.EASYNEWS_SERVICE,
       constants.AIOSTREAMS_SERVICE,
     ] as ServiceId[];
     const options: Option[] = [

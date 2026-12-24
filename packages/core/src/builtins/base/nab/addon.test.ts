@@ -102,6 +102,43 @@ const result = {
   newznab: {},
 } as any;
 
+describe('Newznab Easynews matching', () => {
+  it('picks the Easynews file closest to the Newznab release name', async () => {
+    const { findBestEasynewsItem } = await import('../../newznab/addon.js');
+    const downloadInfo = {
+      dlFarm: 'auto',
+      dlPort: '443',
+      downURL: 'https://members.easynews.com/dl',
+    };
+    const wanted = findBestEasynewsItem(
+      'Cairo.Station.1958.1080p.AMZN.WEB-DL.DDP2.0.H.264-TEPES.mkv',
+      [
+        {
+          item: {
+            hash: 'other',
+            filename: 'Cairo.Station.1958.576p.ORBIT.WEB-DL.AAC2.0.H.264-POWER',
+            ext: 'mkv',
+            size: 1_500_000_000,
+            title: 'Cairo Station',
+          },
+          downloadInfo,
+        },
+        {
+          item: {
+            hash: 'right',
+            filename: 'Cairo.Station.1958.1080p.AMZN.WEB-DL.DDP2.0.H.264-TEPES',
+            ext: 'mkv',
+            size: 5_700_000_000,
+            title: 'Cairo Station',
+          },
+          downloadInfo,
+        },
+      ]
+    );
+    assert.equal(wanted?.item.hash, 'right');
+  });
+});
+
 describe('Newznab ID search fallback', () => {
   it('falls back to title queries, including Arabic aliases, when ID search returns nothing', async () => {
     const { api, calls } = fakeApi([], [result]);
