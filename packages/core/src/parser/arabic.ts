@@ -6,6 +6,19 @@
 
 const MAX_VARIANTS = 8;
 
+const ARAB_COUNTRY =
+  /\b(?:egypt|syria|lebanon|saudi arabia|kuwait|bahrain|qatar|united arab emirates|uae|jordan|iraq|morocco|algeria|tunisia|libya|sudan|yemen|oman|palestine|state of palestine|mauritania|somalia|djibouti|comoros)\b|مصر|سوريا|لبنان|السعودية|الكويت|البحرين|قطر|الامارات|الإمارات|الأردن|العراق|المغرب|الجزائر|تونس|ليبيا|السودان|اليمن|عمان|فلسطين|موريتانيا|الصومال|جيبوتي|جزر القمر/iu;
+
+/** Whether metadata country names an Arabic-speaking country. */
+export function isArabicCountry(value: string | undefined): boolean {
+  return Boolean(value && ARAB_COUNTRY.test(value));
+}
+
+/** Whether metadata language names Arabic. */
+export function isArabicLanguage(value: string | undefined): boolean {
+  return Boolean(value && /\barabic\b|عربي|عربى|عربية/iu.test(value));
+}
+
 /** True when the title contains Arabic-script letters. */
 export function containsArabic(value: string): boolean {
   for (const char of value) {
@@ -498,11 +511,20 @@ const RELEASE_PREFIX_WORDS = new Set([
   'برنامج',
   'وثائقي',
 ]);
+const RELEASE_EPISODE_WORDS = new Set(['الحلقه', 'حلقه', 'الموسم', 'موسم']);
 
 function releaseTitleTokens(value: string): string[] {
   const out: string[] = [];
   for (const token of titleWordTokens(arabicNormalized(value))) {
-    if (isTechnicalToken(token)) break;
+    // Arabic episode/season markers follow the title (`طالع نازل الحلقة 1`) and must not become
+    // part of the title tokens, or short titles would fail to align with their episode releases.
+    // `AKA` introduces an alternate release title (`Show.AKA.Other.Name.S01E01`); stop there.
+    if (
+      isTechnicalToken(token) ||
+      RELEASE_EPISODE_WORDS.has(token) ||
+      token === 'aka'
+    )
+      break;
     if (!out.length && RELEASE_PREFIX_WORDS.has(token)) continue;
     out.push(token);
   }
@@ -544,10 +566,119 @@ export function titleMatches(
     if (!wanted.length || !rawWanted.length) return false;
     if (wanted.length === 1) {
       if (leading[0] !== wanted[0]) return false;
-      if (rawWanted.length > 1) return leading.length === 1;
+      if (rawWanted.length > 1) {
+        if (leading.length !== 1) return false;
+        // Two-letter consonant skeletons are too common ("The Game" -> gm collides with "Gummo");
+        // require the actual leading words to align when the skeleton has no spare letters.
+        if (
+          [...wanted[0]!].length < 3 &&
+          !orderedPrefix(rawWanted, leadingTokens)
+        )
+          return false;
+      } else if (leadingTokens.length !== 1) {
+        // A one-word title ("Up", "Cairo") must not match a longer foreign title starting with it.
+        return false;
+      }
       return leading.filter((token) => token === wanted[0]).length === 1;
     }
     if (rawWanted.length > 1 && leading.length > wanted.length) return false;
     return skeletonCovers(wanted, leading);
   });
+}
+
+export interface ReleaseTiming {
+  season?: number;
+  episode?: number;
+  year?: number;
+}
+
+const ARABIC_ORDINAL_EPISODES: Record<string, number> = {
+  الاول: 1,
+  الاولي: 1,
+  الثاني: 2,
+  الثانيه: 2,
+  الثالث: 3,
+  الثالثه: 3,
+  الرابع: 4,
+  الرابعه: 4,
+  الخامس: 5,
+  الخامسه: 5,
+  السادس: 6,
+  السادسه: 6,
+  السابع: 7,
+  السابعه: 7,
+  الثامن: 8,
+  الثامنه: 8,
+  التاسع: 9,
+  التاسعه: 9,
+  العاشر: 10,
+  العاشره: 10,
+};
+
+/** Season/episode/year parsed from a release name (`S02E01`, `S02`, `الحلقة 1`, a year). */
+export function parseReleaseTiming(text: string): ReleaseTiming {
+  const timing: ReleaseTiming = {};
+  const normalized = arabicNormalized(normalizeDigits(text));
+  const episode = normalized.match(/[Ss](\d{1,2})[\s._-]*[Ee](\d{1,3})/);
+  if (episode?.[1] && episode[2]) {
+    timing.season = Number(episode[1]);
+    timing.episode = Number(episode[2]);
+  } else {
+    const arabicEpisode = normalized.match(
+      /الحلقه[\s._:-]*(\d{1,3}|[^\s._:-]+)/u
+    )?.[1];
+    if (arabicEpisode) {
+      const number = /^\d+$/.test(arabicEpisode)
+        ? Number(arabicEpisode)
+        : ARABIC_ORDINAL_EPISODES[arabicEpisode];
+      if (number !== undefined) timing.episode = number;
+    }
+    if (timing.episode === undefined) {
+      const bareEpisode = normalized.match(
+        /(?:^|[^A-Za-z0-9])(?:Episode|EP?)[\s._-]?(\d{1,3})(?=$|[^0-9])/i
+      );
+      if (bareEpisode?.[1]) timing.episode = Number(bareEpisode[1]);
+    }
+    const season =
+      normalized.match(/(?:^|[^A-Za-z0-9])[Ss](\d{1,2})(?=$|[^Ee0-9])/) ??
+      normalized.match(/الموسم[\s._:-]*(\d{1,2})/u);
+    if (season?.[1]) timing.season = Number(season[1]);
+  }
+  const year = normalized.match(/(?:^|[^0-9])((?:19|20)\d{2})(?:[^0-9]|$)/);
+  if (year?.[1]) timing.year = Number(year[1]);
+  return timing;
+}
+
+/**
+ * Whether a release's timing can be the requested episode: a season pack counts for its season,
+ * and a release with no timing markers is never rejected on timing alone.
+ */
+export function timingMatches(
+  timing: ReleaseTiming,
+  season?: number,
+  episode?: number,
+  year?: number
+): boolean {
+  if (
+    season !== undefined &&
+    timing.season !== undefined &&
+    timing.season !== season
+  ) {
+    return false;
+  }
+  if (
+    episode !== undefined &&
+    timing.episode !== undefined &&
+    timing.episode !== episode
+  ) {
+    return false;
+  }
+  if (
+    year !== undefined &&
+    timing.year !== undefined &&
+    Math.abs(timing.year - year) > 1
+  ) {
+    return false;
+  }
+  return true;
 }

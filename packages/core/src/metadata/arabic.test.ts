@@ -6,6 +6,8 @@ import { z } from 'zod';
 import {
   containsArabic,
   francoVariants,
+  parseReleaseTiming,
+  timingMatches,
   titleMatches,
   variants,
 } from '../parser/arabic.js';
@@ -18,7 +20,7 @@ import {
   resetElcinemaCache,
   workIds,
 } from './elcinema.js';
-import { enrichArabicTitles } from './arabic-search.js';
+import { enrichArabicTitles, parseTmdbPublicTitles } from './arabic-search.js';
 import {
   BaseDebridAddon,
   type SearchMetadata,
@@ -79,6 +81,44 @@ describe('Arabic title helpers', () => {
         [...variants(title), ...franco],
         'El.Feel.El.Azraq.2014.1080p.WEB-DL'
       )
+    );
+  });
+
+  it('matches Franco transliterations and Arabic episode timing', () => {
+    const bases = ["Tale' Nazel: El Hob Elli Kan", "Tale' Nazel", 'طالع نازل'];
+    assert.ok(
+      titleMatches(
+        bases,
+        'Tale.Nazel.El.Hob.Elli.Kan.S01E03.2160p.SHAHID.WEB-DL'
+      )
+    );
+    assert.ok(titleMatches(bases, 'Talea.Nazel.S01E03.2160p.SHAHID.WEB-DL'));
+    assert.deepEqual(parseReleaseTiming('Tale.Nazel.S01E03.1080p'), {
+      season: 1,
+      episode: 3,
+    });
+    assert.equal(
+      timingMatches(parseReleaseTiming('طالع نازل الحلقة 3'), 1, 3, 2026),
+      true
+    );
+    assert.equal(
+      timingMatches(parseReleaseTiming('طالع نازل الحلقة 4'), 1, 3, 2026),
+      false
+    );
+  });
+
+  it('accepts Franco and Arabic release titles during release validation', async () => {
+    const { isTitleWrong } = await import('../debrid/utils.js');
+    const titles = [
+      'Up and Down',
+      "Tale' Nazel: El Hob Elli Kan",
+      "Tale' Nazel",
+      'طالع نازل',
+    ];
+    assert.equal(isTitleWrong({ title: 'Talea Nazel' }, { titles }), false);
+    assert.equal(
+      isTitleWrong({ title: 'طالع نازل الحلقة 3' }, { titles }),
+      false
     );
   });
 
@@ -162,6 +202,33 @@ describe('Arabic title helpers', () => {
     assert.ok(result.aliases.some((alias) => !containsArabic(alias.title)));
   });
 
+  it('uses public TMDB titles for no-key Arabic works', async () => {
+    const page =
+      "<table><tr><td>Language</td></tr><tr><td>Tale' Nazel: El Hob Elli Kan</td></tr><tr><td>طالع نازل: الحب اللي كان</td></tr></table>";
+    const publicTitles = parseTmdbPublicTitles(page);
+    assert.deepEqual(publicTitles, [
+      "Tale' Nazel: El Hob Elli Kan",
+      'طالع نازل: الحب اللي كان',
+    ]);
+    const result = await enrichArabicTitles(
+      {
+        title: 'Up and Down',
+        titles: [{ title: 'Up and Down', language: 'en' }],
+        country: 'Egypt',
+        year: 2026,
+        publicTitles,
+      },
+      { fetchPage: async () => undefined }
+    );
+    assert.equal(result.arabicTitles[0], "Tale' Nazel: El Hob Elli Kan");
+    assert.ok(result.arabicTitles.includes('طالع نازل: الحب اللي كان'));
+    assert.ok(
+      result.aliases.some(
+        (alias) => alias.title === "Tale' Nazel: El Hob Elli Kan"
+      )
+    );
+  });
+
   it('includes Arabic aliases in default built-in scraper queries', () => {
     const addon = new QueryAddon();
     const parsedId = IdParser.parse('tt1234567:1:2', 'series');
@@ -187,6 +254,29 @@ describe('Arabic title helpers', () => {
     assert.ok(lowered.includes('al kedba s01e02'), JSON.stringify(queries));
     assert.ok(
       queries.some((query) => containsArabic(query)),
+      JSON.stringify(queries)
+    );
+  });
+
+  it('adds Arabic episode-name queries for series', () => {
+    const addon = new QueryAddon();
+    const parsedId = IdParser.parse('tt48434821:1:3', 'series');
+    assert.ok(parsedId);
+    const metadata: SearchMetadata = {
+      primaryTitle: 'طالع نازل',
+      titles: ['طالع نازل'],
+      titlesWithLang: [{ title: 'طالع نازل', language: 'ar' }],
+      arabicTitles: ['طالع نازل'],
+      year: 2026,
+      originalLanguage: 'ar',
+      season: 1,
+      episode: 3,
+    };
+    const queries = addon.queries(parsedId, metadata, {
+      titleLanguages: ['default'],
+    });
+    assert.ok(
+      queries.some((query) => query.includes('الحلقة 3')),
       JSON.stringify(queries)
     );
   });

@@ -29,6 +29,7 @@ import {
   titleMatch,
 } from '../parser/utils.js';
 import { normaliseCountryCode } from '../utils/countries.js';
+import { titleMatches } from '../parser/arabic.js';
 import { partial_ratio } from 'fuzzball';
 import { ParsedResult } from '@aiostreams/release-parser';
 import { parseTorrentTitleCached } from '../parser/title.js';
@@ -394,16 +395,17 @@ export const isTitleWrong = (
   parsed: { title?: string },
   metadata?: { titles?: string[] }
 ) => {
-  if (
-    parsed.title &&
-    metadata?.titles &&
-    !titleMatch(
-      normaliseTitle(parsed.title),
-      metadata.titles.map(normaliseTitle),
-      { threshold: 0.8 }
-    )
-  ) {
-    return true;
+  if (parsed.title && metadata?.titles?.length) {
+    if (
+      titleMatch(
+        normaliseTitle(parsed.title),
+        metadata.titles.map(normaliseTitle),
+        { threshold: 0.8 }
+      )
+    ) {
+      return false;
+    }
+    return !titleMatches(metadata.titles, parsed.title);
   }
   return false;
 };

@@ -39,7 +39,7 @@ import {
 import { SceneMappingDataset } from './scene-mappings.js';
 import { resolveCrossProviderIds } from './id-resolution.js';
 import { SkyhookMetadata } from './skyhook.js';
-import { enrichArabicTitles } from './arabic-search.js';
+import { enrichArabicTitles, tmdbPublicTitles } from './arabic-search.js';
 
 const logger = createLogger('metadata-service');
 
@@ -330,9 +330,18 @@ export class MetadataService {
             // Process IMDb results
             if (imdbResult.status === 'fulfilled' && imdbResult.value) {
               const cinemetaData = imdbResult.value;
+              const rawTmdbId = cinemetaData.moviedb_id;
+              const cinemetaTmdbId =
+                typeof rawTmdbId === 'number'
+                  ? rawTmdbId
+                  : typeof rawTmdbId === 'string' && /^\d+$/.test(rawTmdbId)
+                    ? Number(rawTmdbId)
+                    : undefined;
               const cinemeta: SourceContribution = {
                 primaryTitle: cinemetaData.name ?? undefined,
                 genres: cinemetaData.genres ?? undefined,
+                country: cinemetaData.country?.trim() || undefined,
+                ...(cinemetaTmdbId ? { tmdbId: cinemetaTmdbId } : {}),
               };
 
               if (cinemetaData.releaseInfo) {
@@ -455,6 +464,14 @@ export class MetadataService {
                   originalLanguage: merged.originalLanguage,
                   country: merged.country,
                   year: merged.year,
+                  publicTitles:
+                    !tmdbAvailable && merged.tmdbId
+                      ? () =>
+                          tmdbPublicTitles({
+                            id: Number(merged.tmdbId),
+                            mediaType,
+                          })
+                      : undefined,
                 });
                 arabicTitles = enrichment.arabicTitles.length
                   ? enrichment.arabicTitles

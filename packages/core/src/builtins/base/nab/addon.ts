@@ -24,6 +24,13 @@ import {
   getTitleLanguagesForUrl,
   titleContainsAirDate,
 } from '../../utils/general.js';
+import {
+  containsArabic,
+  parseReleaseTiming,
+  timingMatches,
+  titleMatches,
+} from '../../../parser/arabic.js';
+import { cleanTitle } from '../../../parser/utils.js';
 
 /**
  * Parse a comma-separated language string from a newznab/torznab attribute
@@ -263,16 +270,20 @@ export abstract class BaseNabAddon<
       searchType = 'query';
     }
     let results: SearchResultItem<A['namespace']>[] = [];
+    const isRelevant = this.relevanceMatcher(parsedId, metadata);
     if (queries.length > 0) {
       const runQueries = (params: Record<string, string>) => {
         this.logger.debug('Performing queries', { queries });
-        return Promise.all(
-          queries.map((q) =>
+        return this.firstRelevantQueries(
+          queries,
+          (q, isCancelled) =>
             queryLimit(() =>
-              this.fetchResults(searchFunction, { ...params, q })
-            )
-          )
-        ).then((allResults) => allResults.flat());
+              isCancelled()
+                ? Promise.resolve([])
+                : this.fetchResults(searchFunction, { ...params, q })
+            ),
+          isRelevant
+        );
       };
 
       results = await runQueries(primaryParams);
@@ -329,11 +340,15 @@ export abstract class BaseNabAddon<
           ? searchFunction
           : undefined;
       if (fallbackFunction) {
-        const fallbackQueries = this.buildQueries(parsedId, metadata, {
+        const builtQueries = this.buildQueries(parsedId, metadata, {
           addYear: true,
           addSeasonEpisode: true,
           titleLanguages: getTitleLanguagesForUrl(this.userData.url, this.id),
-        }).slice(0, 12);
+        });
+        const fallbackQueries = this.prioritizeFallbackQueries(
+          parsedId,
+          this.withArabicEpisodeQueries(parsedId, metadata, builtQueries)
+        ).slice(0, 12);
         if (fallbackQueries.length > 0) {
           const fallbackBase: Record<string, string> = { extended: '1' };
           if (queryParams.limit) fallbackBase.limit = queryParams.limit;
@@ -342,14 +357,19 @@ export abstract class BaseNabAddon<
             'No results from ID search, retrying with title queries',
             { queries: fallbackQueries }
           );
-          const batches = await Promise.all(
-            fallbackQueries.map((q) =>
+          const fallbackResults = await this.firstRelevantQueries(
+            fallbackQueries,
+            (q, isCancelled) =>
               queryLimit(() =>
-                this.fetchResults(fallbackFunction, { ...fallbackBase, q })
-              )
-            )
+                isCancelled()
+                  ? Promise.resolve([])
+                  : this.fetchResults(fallbackFunction, {
+                      ...fallbackBase,
+                      q,
+                    })
+              ),
+            isRelevant
           );
-          const fallbackResults = batches.flat();
           if (fallbackResults.length > 0) {
             results = fallbackResults;
             searchType = 'query';
@@ -371,6 +391,131 @@ export abstract class BaseNabAddon<
         capabilities,
       },
     };
+  }
+
+  private relevanceMatcher(
+    parsedId: ParsedId,
+    metadata: SearchMetadata
+  ): (result: SearchResultItem<A['namespace']>) => boolean {
+    const bases = [
+      metadata.primaryTitle,
+      ...(metadata.titles ?? []),
+      ...(metadata.arabicTitles ?? []),
+    ].filter((title): title is string => Boolean(title?.trim()));
+    const uniqueBases = [...new Set(bases)];
+    const season =
+      parsedId.mediaType === 'series'
+        ? parsedId.season
+          ? Number(parsedId.season)
+          : metadata.season
+        : undefined;
+    const episode =
+      parsedId.mediaType === 'series'
+        ? parsedId.episode
+          ? Number(parsedId.episode)
+          : metadata.episode
+        : undefined;
+    const year = parsedId.mediaType === 'movie' ? metadata.year : undefined;
+    return (result) => {
+      if (!uniqueBases.length) return true;
+      const title = result.title ?? '';
+      if (!title) return false;
+      return (
+        titleMatches(uniqueBases, title) &&
+        timingMatches(parseReleaseTiming(title), season, episode, year)
+      );
+    };
+  }
+
+  private withArabicEpisodeQueries(
+    parsedId: ParsedId,
+    metadata: SearchMetadata,
+    queries: string[]
+  ): string[] {
+    if (parsedId.mediaType !== 'series' || !parsedId.episode) return queries;
+    const out = [...queries];
+    const seen = new Set(out.map((query) => query.toLowerCase()));
+    const episode = Number(parsedId.episode);
+    for (const raw of [
+      ...(metadata.arabicTitles ?? []),
+      ...(metadata.titles ?? []),
+    ]) {
+      if (!containsArabic(raw)) continue;
+      const title = cleanTitle(raw);
+      if (!title) continue;
+      const query = `${title} الحلقة ${episode}`;
+      const key = query.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(query);
+    }
+    return out;
+  }
+
+  private prioritizeFallbackQueries(
+    parsedId: ParsedId,
+    queries: string[]
+  ): string[] {
+    if (parsedId.mediaType !== 'series' || !parsedId.episode) return queries;
+    const episode = String(Number(parsedId.episode)).padStart(2, '0');
+    const season = parsedId.season
+      ? String(Number(parsedId.season)).padStart(2, '0')
+      : undefined;
+    const exact = season ? `s${season}e${episode}` : `e${episode}`;
+    const arabicEpisode = `الحلقة ${Number(parsedId.episode)}`;
+    const priority = (query: string) => {
+      const lower = query.toLowerCase();
+      return lower.includes(exact) || query.includes(arabicEpisode) ? 0 : 1;
+    };
+    return queries
+      .map((query, index) => ({ query, index }))
+      .sort(
+        (left, right) =>
+          priority(left.query) - priority(right.query) ||
+          left.index - right.index
+      )
+      .map(({ query }) => query);
+  }
+
+  private async firstRelevantQueries(
+    queries: string[],
+    run: (
+      query: string,
+      isCancelled: () => boolean
+    ) => Promise<SearchResultItem<A['namespace']>[]>,
+    isRelevant: (result: SearchResultItem<A['namespace']>) => boolean
+  ): Promise<SearchResultItem<A['namespace']>[]> {
+    if (!queries.length) return [];
+    return new Promise((resolve) => {
+      let remaining = queries.length;
+      let settled = false;
+      let cancelled = false;
+      const finish = (results: SearchResultItem<A['namespace']>[]) => {
+        if (settled) return;
+        settled = true;
+        cancelled = true;
+        resolve(results);
+      };
+      for (const query of queries) {
+        Promise.resolve()
+          .then(() => {
+            if (cancelled) return [];
+            return run(query, () => cancelled);
+          })
+          .then((found) => {
+            const relevant = found.filter(isRelevant);
+            if (relevant.length) finish(relevant);
+            else if (--remaining === 0) finish([]);
+          })
+          .catch((error) => {
+            this.logger.debug(
+              `Search query failed for ${this.name}: ${error instanceof Error ? error.message : String(error)}`,
+              { query }
+            );
+            if (--remaining === 0) finish([]);
+          });
+      }
+    });
   }
 
   private getSearchFunction(

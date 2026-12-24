@@ -646,6 +646,17 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
           seriesTitles
         );
       }
+      if (arabicSearchEnabled && parsedId.episode && !continuousAbsolute) {
+        const arabicSeriesTitles = seriesTitles.filter((title) =>
+          containsArabic(title)
+        );
+        if (arabicSeriesTitles.length) {
+          addQuery(
+            `${titlePlaceholder} الحلقة ${parsedId.episode}`,
+            arabicSeriesTitles
+          );
+        }
+      }
       // date-based releases are named by air date
       if (metadata.isDateBased && metadata.episodeAirDate) {
         const [yyyy, mm, dd] = metadata.episodeAirDate.split('-');

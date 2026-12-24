@@ -70,14 +70,14 @@ const FIELD_PRIORITY = {
   year: ['tvdb', 'tmdb', 'anime', 'skyhook', 'cinemeta', 'imdbSuggestion'],
   yearEnd: ['tvdb', 'tmdb', 'cinemeta', 'imdbSuggestion'],
   originalLanguage: ['tmdb', 'tvdb', 'skyhook'],
-  country: ['tvdb', 'tmdb', 'skyhook'],
+  country: ['tvdb', 'tmdb', 'skyhook', 'cinemeta'],
   releaseDate: ['tmdb', 'cinemeta'],
   runtime: ['tmdb', 'tvdb', 'skyhook', 'cinemeta'],
   seasons: ['cinemeta', 'tmdb', 'skyhook'],
   nextAirDate: ['tvdb', 'tmdbEpisode'],
   firstAiredDate: ['tvdb', 'skyhook', 'tmdb'],
   lastAiredDate: ['tvdb', 'skyhook', 'tmdb'],
-  tmdbId: ['tmdb', 'request', 'skyhook'],
+  tmdbId: ['tmdb', 'request', 'skyhook', 'cinemeta'],
   tvdbId: ['tvdb', 'request', 'skyhook'],
 } as const satisfies Partial<Record<keyof SourceContribution, SourcePriority>>;
 

@@ -2,7 +2,11 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 // Use the normal core entry point to initialise the builtins' dependency graph.
 import '../../index.js';
-import { BaseNabAddon, NabAddonConfigSchema, type NabAddonConfig } from './addon.js';
+import {
+  BaseNabAddon,
+  NabAddonConfigSchema,
+  type NabAddonConfig,
+} from './addon.js';
 import type { Capabilities, SearchResponse } from './api.js';
 import { nabQueryStyle } from './query-styles.js';
 import { createLogger } from '../../../logging/logger.js';
@@ -67,13 +71,22 @@ class TestNabAddon extends BaseNabAddon<NabAddonConfig, any> {
     return [];
   }
 
-  exposePerformSearch(parsedId: ReturnType<typeof IdParser.parse>, metadata: any) {
+  exposePerformSearch(
+    parsedId: ReturnType<typeof IdParser.parse>,
+    metadata: any
+  ) {
     return this.performSearch(parsedId!, metadata);
   }
 }
 
-function fakeApi(idResults: SearchResponse<'newznab'>['results'], queryResults: SearchResponse<'newznab'>['results']) {
-  const calls: Array<{ searchFunction: string; params: Record<string, string> }> = [];
+function fakeApi(
+  idResults: SearchResponse<'newznab'>['results'],
+  queryResults: SearchResponse<'newznab'>['results']
+) {
+  const calls: Array<{
+    searchFunction: string;
+    params: Record<string, string>;
+  }> = [];
   const api = {
     style: nabQueryStyle(undefined),
     getCapabilities: async () => CAPABILITIES,
@@ -161,8 +174,14 @@ describe('Newznab ID search fallback', () => {
     const queries = calls
       .filter((call) => call.searchFunction === 'search')
       .map((call) => call.params.q);
-    assert.ok(queries.includes('Salma 2024'), `queries: ${queries.join(' | ')}`);
-    assert.ok(queries.some((query) => /سلم[يى]/.test(query)), `queries: ${queries.join(' | ')}`);
+    assert.ok(
+      queries.includes('Salma 2024'),
+      `queries: ${queries.join(' | ')}`
+    );
+    assert.ok(
+      queries.some((query) => /سلم[يى]/.test(query)),
+      `queries: ${queries.join(' | ')}`
+    );
     assert.ok(response.results.length >= 1);
     assert.equal(response.meta.searchType, 'query');
   });
@@ -182,5 +201,137 @@ describe('Newznab ID search fallback', () => {
     assert.equal(calls.length, 1);
     assert.equal(calls[0]?.searchFunction, 'movie');
     assert.equal(response.meta.searchType, 'id');
+  });
+
+  it('does not let a slow or failing sibling query block a relevant series episode', async () => {
+    const calls: string[] = [];
+    const talea = {
+      ...result,
+      title:
+        'Tale.Nazel.El.Hob.Elli.Kan.S01E03.2160p.SHAHID.WEB-DL.MULTI.AAC2.0.H.265-POWER.mkv',
+      guid: 'talea-s01e03',
+      enclosure: [
+        {
+          url: 'https://nzbatlas.com/getnzb/talea.nzb',
+          type: 'application/x-nzb',
+          length: 3_000_000_000,
+        },
+      ],
+    };
+    const unrelated = {
+      ...result,
+      title: 'Another.Show.S01E03.1080p.WEB-DL',
+      guid: 'unrelated-s01e03',
+    };
+    const api = {
+      style: nabQueryStyle(undefined),
+      getCapabilities: async () => CAPABILITIES,
+      search: async (
+        searchFunction: string,
+        params: Record<string, string>
+      ) => {
+        const q = params.q ?? '';
+        calls.push(q);
+        if (searchFunction !== 'search') {
+          return { results: [], total: 0 };
+        }
+        const lower = q.toLowerCase();
+        if (lower === 'tale nazel s01e03') {
+          return { results: [talea], total: 1 };
+        }
+        if (lower === 'tale nazel el hob elli kan s01e03') {
+          throw new Error('sibling title failed');
+        }
+        if (lower.includes('el hob')) {
+          return new Promise<never>(() => {});
+        }
+        if (lower === 'up and down s01e03') {
+          return { results: [unrelated], total: 1 };
+        }
+        return { results: [], total: 0 };
+      },
+    };
+    const addon = new TestNabAddon(api);
+    const parsedId = IdParser.parse('tt48434821:1:3', 'series');
+    const response = await Promise.race([
+      addon.exposePerformSearch(parsedId, {
+        primaryTitle: 'Up and Down',
+        titles: [
+          'Up and Down',
+          "Tale' Nazel: El Hob Elli Kan",
+          "Tale' Nazel",
+          'طالع نازل',
+        ],
+        titlesWithLang: [
+          { title: 'Up and Down', language: 'en' },
+          { title: "Tale' Nazel", language: 'ar' },
+        ],
+        arabicTitles: [
+          "Tale' Nazel: El Hob Elli Kan",
+          "Tale' Nazel",
+          'طالع نازل',
+        ],
+        year: 2026,
+        imdbId: 'tt48434821',
+        tvdbId: 12345,
+        season: 1,
+        episode: 3,
+      }),
+      new Promise<never>((_, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error('slow sibling query blocked the fallback')),
+          1_500
+        );
+        timer.unref?.();
+      }),
+    ]);
+    assert.equal(response.results.length, 1);
+    assert.match(response.results[0]?.title ?? '', /S01E03/);
+    assert.equal(response.meta.searchType, 'query');
+    assert.ok(
+      calls.some((query) => query.toLowerCase().includes('tale nazel s01e03'))
+    );
+  });
+
+  it('searches Arabic episode names with الحلقة and keeps relevant releases', async () => {
+    const calls: string[] = [];
+    const arabicRelease = {
+      ...result,
+      title: 'طالع نازل الحلقة 3 1080p WEB-DL',
+      guid: 'talea-arabic-3',
+    };
+    const api = {
+      style: nabQueryStyle(undefined),
+      getCapabilities: async () => CAPABILITIES,
+      search: async (
+        searchFunction: string,
+        params: Record<string, string>
+      ) => {
+        const q = params.q ?? '';
+        calls.push(q);
+        if (searchFunction !== 'search') {
+          return { results: [], total: 0 };
+        }
+        if (q === 'طالع نازل الحلقة 3') {
+          return { results: [arabicRelease], total: 1 };
+        }
+        return { results: [], total: 0 };
+      },
+    };
+    const addon = new TestNabAddon(api);
+    const parsedId = IdParser.parse('tt48434821:1:3', 'series');
+    const response = await addon.exposePerformSearch(parsedId, {
+      primaryTitle: 'طالع نازل',
+      titles: ['طالع نازل'],
+      titlesWithLang: [{ title: 'طالع نازل', language: 'ar' }],
+      arabicTitles: ['طالع نازل'],
+      year: 2026,
+      imdbId: 'tt48434821',
+      season: 1,
+      episode: 3,
+    });
+    assert.ok(calls.includes('طالع نازل الحلقة 3'));
+    assert.equal(response.results.length, 1);
+    assert.equal(response.results[0]?.guid, 'talea-arabic-3');
   });
 });

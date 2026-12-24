@@ -24,6 +24,7 @@ import {
   reconcileParsedName,
   titleMatchWithLang,
 } from '../parser/utils.js';
+import { titleMatches } from '../parser/arabic.js';
 import { normaliseCountryCode } from '../utils/countries.js';
 import { partial_ratio } from 'fuzzball';
 import { formatBitrate, formatBytes } from '../formatters/utils.js';
@@ -954,6 +955,18 @@ class StreamFilterer {
             limitTitles: 100,
           }
         );
+      }
+
+      if (!result.matched) {
+        const requestedTitles = requestedMetadata.titles
+          .map((title) => title.title)
+          .filter(Boolean);
+        if (
+          requestedTitles.length &&
+          titleMatches(requestedTitles, streamTitle)
+        ) {
+          result = { matched: true };
+        }
       }
 
       if (!result.matched) {

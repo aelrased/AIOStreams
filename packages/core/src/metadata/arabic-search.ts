@@ -1,7 +1,10 @@
+import { Cache, makeRequest } from '../utils/index.js';
 import {
   arabicNormalized,
   containsArabic,
   francoVariants,
+  isArabicCountry,
+  isArabicLanguage,
   normalizeDigits,
   originalTitleForms,
 } from '../parser/arabic.js';
@@ -11,6 +14,94 @@ import {
   type ElcinemaLookupOptions,
 } from './elcinema.js';
 import type { MetadataTitle } from './utils.js';
+
+const PUBLIC_TITLES_CACHE_TTL = 6 * 60 * 60;
+const publicTitlesCache = Cache.getInstance<string, string[]>(
+  'arabic:tmdb-public-titles'
+);
+
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  lt: '<',
+  gt: '>',
+};
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&#(\d+);/g, (match, code: string) => {
+      const point = Number(code);
+      return Number.isFinite(point) && point > 0 && point <= 0x10ffff
+        ? String.fromCodePoint(point)
+        : match;
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (match, code: string) => {
+      const point = Number.parseInt(code, 16);
+      return Number.isFinite(point) && point > 0 && point <= 0x10ffff
+        ? String.fromCodePoint(point)
+        : match;
+    })
+    .replace(
+      /&([a-z]+);/gi,
+      (match, name: string) => HTML_ENTITIES[name.toLowerCase()] ?? match
+    );
+}
+
+/** Release-friendly transliterations from TMDB's public `/titles` page (no API key needed). */
+export function parseTmdbPublicTitles(page: string): string[] {
+  const out: string[] = [];
+  const skip = new Set(['title', 'language', 'region', 'iso 639-1']);
+  for (const match of page.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)) {
+    const text = decodeHtmlEntities(
+      String(match[1] ?? '').replace(/<[^>]+>/g, ' ')
+    )
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (
+      !text ||
+      text.length > 180 ||
+      skip.has(text.toLowerCase()) ||
+      !/[\p{L}]/u.test(text) ||
+      !/[a-z\u0600-\u06ff]/i.test(text)
+    )
+      continue;
+    if (!out.includes(text)) out.push(text);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+export async function tmdbPublicTitles(options: {
+  id: number;
+  mediaType: 'movie' | 'series';
+  language?: string;
+}): Promise<string[]> {
+  const id = Math.trunc(options.id);
+  if (!Number.isFinite(id) || id <= 0) return [];
+  const kind = options.mediaType === 'movie' ? 'movie' : 'tv';
+  const language = options.language?.trim() || 'ar';
+  const key = `${kind}:${id}:${language.toLowerCase()}`;
+  const cached = await publicTitlesCache.get(key);
+  if (cached) return cached;
+  try {
+    const response = await makeRequest(
+      `https://www.themoviedb.org/${kind}/${id}/titles?language=${encodeURIComponent(language)}`,
+      {
+        timeout: 6000,
+        headers: { accept: 'text/html', 'user-agent': 'AIOStreams/1.0' },
+      }
+    );
+    const titles = response.ok
+      ? parseTmdbPublicTitles(await response.text())
+      : [];
+    await publicTitlesCache.set(key, titles, PUBLIC_TITLES_CACHE_TTL);
+    return titles;
+  } catch {
+    return [];
+  }
+}
 
 /** Countries whose productions commonly use Arabic release names. */
 const ARAB_COUNTRIES = new Set([
@@ -44,6 +135,8 @@ export interface ArabicEnrichmentInput {
   originalLanguage?: string;
   country?: string;
   year?: number;
+  /** TMDB public `/titles` rows, or a lazy loader for no-key profiles. */
+  publicTitles?: string[] | (() => Promise<string[]>);
 }
 
 export interface ArabicEnrichment {
@@ -64,12 +157,15 @@ export async function enrichArabicTitles(
   const existing = input.titles.map((t) => t.title);
   const arabicExisting = unique(existing.filter(containsArabic));
   const countryRelevant = Boolean(
-    input.country && ARAB_COUNTRIES.has(input.country.toUpperCase())
+    input.country &&
+    (ARAB_COUNTRIES.has(input.country.toUpperCase()) ||
+      isArabicCountry(input.country))
   );
   const relevant =
     arabicExisting.length > 0 ||
     input.originalLanguage?.toLowerCase() === 'ar' ||
     input.originalLanguage?.toLowerCase() === 'ara' ||
+    isArabicLanguage(input.originalLanguage) ||
     countryRelevant;
   if (!relevant) return { aliases: [], arabicTitles: [] };
 
@@ -77,24 +173,40 @@ export async function enrichArabicTitles(
   const extraArabic: string[] = [];
   const franco: string[] = [];
 
-  for (const title of arabicExisting.slice(0, 2)) {
-    const found = await elcinemaNames(title, { ...options, year: input.year });
-    for (const name of found) {
-      if (containsArabic(name)) push(extraArabic, name);
-      else push(latinNames, name);
-    }
+  const publicTitles =
+    typeof input.publicTitles === 'function'
+      ? await input.publicTitles().catch(() => [] as string[])
+      : (input.publicTitles ?? []);
+  for (const title of publicTitles) {
+    const trimmed = title.trim();
+    if (!trimmed) continue;
+    if (containsArabic(trimmed)) push(extraArabic, trimmed);
+    else push(latinNames, trimmed);
   }
 
-  if (arabicExisting.length === 0) {
-    const query = input.title || existing[0];
-    if (query) {
-      const found = await elcinemaArabicNames(query, {
+  if (publicTitles.length === 0) {
+    for (const title of arabicExisting.slice(0, 2)) {
+      const found = await elcinemaNames(title, {
         ...options,
         year: input.year,
       });
       for (const name of found) {
         if (containsArabic(name)) push(extraArabic, name);
         else push(latinNames, name);
+      }
+    }
+
+    if (arabicExisting.length === 0) {
+      const query = input.title || existing[0];
+      if (query) {
+        const found = await elcinemaArabicNames(query, {
+          ...options,
+          year: input.year,
+        });
+        for (const name of found) {
+          if (containsArabic(name)) push(extraArabic, name);
+          else push(latinNames, name);
+        }
       }
     }
   }
