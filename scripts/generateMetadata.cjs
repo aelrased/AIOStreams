@@ -2,7 +2,18 @@ const { writeFileSync, mkdirSync } = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
 
-const git = (...args) => execFileSync('git', args).toString().trim();
+const git = (...args) =>
+  execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] })
+    .toString()
+    .trim();
+
+const gitOr = (fallback, ...args) => {
+  try {
+    return git(...args) || fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const channelArg =
   process.argv
@@ -22,15 +33,25 @@ const isDev = channelArg === 'dev';
 // Get the version from package.json
 let { version, description } = require('../package.json');
 
+const buildTime = new Date().toISOString();
+
 let tag;
 if (isDev && refArg) {
   tag = refArg;
 } else if (isNightly) {
-  tag = git('describe', '--tags', '--abbrev=0', '--match', '[0-9]*-nightly');
+  tag = gitOr(
+    `v${version}-nightly`,
+    'describe',
+    '--tags',
+    '--abbrev=0',
+    '--match',
+    '[0-9]*-nightly'
+  );
 } else {
-  tag = git('tag', '--list', 'v[0-9]*', '--sort=-version:refname').split(
-    '\n'
-  )[0];
+  tag =
+    gitOr('', 'tag', '--list', 'v[0-9]*', '--sort=-version:refname').split(
+      '\n'
+    )[0] || `v${version}`;
 }
 
 // Get the current Git commit hash
@@ -39,13 +60,16 @@ if (commitArg) {
   // Use at most 8 chars to match short hash length from git
   commitHash = commitArg.substring(0, 8);
 } else {
-  try {
-    commitHash = git('rev-parse', '--short', 'HEAD');
-  } catch {
-    commitHash = 'unknown';
-  }
+  commitHash = gitOr('unknown', 'rev-parse', '--short', 'HEAD');
 }
-const commitTime = git('log', '-1', '--format=%cd', '--date=iso');
+let commitTime = buildTime;
+try {
+  commitTime = new Date(
+    git('log', '-1', '--format=%cd', '--date=iso')
+  ).toISOString();
+} catch {
+  // Git metadata is unavailable in some Docker build contexts.
+}
 
 // Create the version info object
 const versionInfo = {
@@ -54,8 +78,8 @@ const versionInfo = {
   tag,
   channel: channelArg,
   commitHash,
-  buildTime: new Date().toISOString(),
-  commitTime: new Date(commitTime).toISOString(),
+  buildTime,
+  commitTime,
 };
 
 // Write the version info to a file
