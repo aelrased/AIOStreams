@@ -19,6 +19,7 @@ import { buildPlayChain, type FailoverContentType } from './play-chain.js';
 import { resolveServiceWrappedStreams } from './serviceWrapper.js';
 import { resolveRemuxDbMediaInfo } from '../remuxdb/wrap.js';
 import { resolveStoredMediaInfo } from '../media-info/lookup.js';
+import { resolveCustomStreamId } from './id-resolve.js';
 import { idsFromVideoId, onPreloadRedirect } from '../media-info/play.js';
 import { PLAYBACK_PATH_PREFIX, withPlayPath } from '../debrid/utils.js';
 import type { ContributionIds } from '../media-info/contribute.js';
@@ -719,18 +720,27 @@ export async function getStreams(
   logger.debug({ type, id }, 'handling stream request');
   const statistics: { title: string; description: string; forced?: boolean }[] =
     [];
+  // Other addons' catalogs may hand us custom ids (Tarboosh, Arabic slug catalogs, embedded
+  // IMDb/TMDB ids). Resolve those to a canonical id before matching/querying addons.
+  const resolvedId = await resolveCustomStreamId(type, id);
 
-  const supportedAddons = getAddonsForResource(ctx, 'stream', type, id);
+  const supportedAddons = getAddonsForResource(
+    ctx,
+    'stream',
+    type,
+    resolvedId
+  );
 
   logger.debug(
     {
       count: supportedAddons.length,
       addons: supportedAddons.map((a) => a.name),
+      resolvedId: resolvedId === id ? undefined : resolvedId,
     },
     'found addons for stream resource'
   );
 
-  const context = await StreamContext.create(type, id, ctx.userData);
+  const context = await StreamContext.create(type, resolvedId, ctx.userData);
   ctx.streamContext = context;
 
   const pipelineTtl = appConfig.resources.cache.pipeline.ttl;
@@ -741,7 +751,7 @@ export async function getStreams(
   if (usePipelineCache) {
     pipelineCacheKey = `${getSimpleTextHash(
       JSON.stringify(ctx.userData)
-    )}:${type}:${id}`;
+    )}:${type}:${resolvedId}`;
     const cached = await pipelineResultCache.get(pipelineCacheKey);
     if (cached !== undefined) {
       // The fetch pipeline that normally populates the context's backing fields

@@ -313,6 +313,51 @@ export abstract class BaseNabAddon<
         );
       }
     }
+    // Some indexers have incomplete ID maps (notably for new Arabic movies/series and dubbed
+    // releases): an ID search returns zero even though a title search finds the release. Fall
+    // back to keyword queries built from metadata titles (including Arabic/Franco aliases).
+    if (
+      results.length === 0 &&
+      searchType === 'id' &&
+      !this.userData.forceQuerySearch &&
+      metadata.primaryTitle
+    ) {
+      const genericSearch = capabilities.searching.search;
+      const fallbackFunction = genericSearch?.available
+        ? 'search'
+        : chosenFunction.capabilities.supportedParams.includes('q')
+          ? searchFunction
+          : undefined;
+      if (fallbackFunction) {
+        const fallbackQueries = this.buildQueries(parsedId, metadata, {
+          addYear: true,
+          addSeasonEpisode: true,
+          titleLanguages: getTitleLanguagesForUrl(this.userData.url, this.id),
+        }).slice(0, 12);
+        if (fallbackQueries.length > 0) {
+          const fallbackBase: Record<string, string> = { extended: '1' };
+          if (queryParams.limit) fallbackBase.limit = queryParams.limit;
+          if (queryParams.cat) fallbackBase.cat = queryParams.cat;
+          this.logger.debug(
+            'No results from ID search, retrying with title queries',
+            { queries: fallbackQueries }
+          );
+          const batches = await Promise.all(
+            fallbackQueries.map((q) =>
+              queryLimit(() =>
+                this.fetchResults(fallbackFunction, { ...fallbackBase, q })
+              )
+            )
+          );
+          const fallbackResults = batches.flat();
+          if (fallbackResults.length > 0) {
+            results = fallbackResults;
+            searchType = 'query';
+          }
+        }
+      }
+    }
+
     this.logger.info(
       `Completed search for ${capabilities.server.title} in ${getTimeTakenSincePoint(start)}`,
       {

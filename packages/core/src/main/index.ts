@@ -125,7 +125,13 @@ export class AIOStreams {
 
   public getResources(): StrictManifestResource[] {
     this.checkInitialised();
-    return this.ctx.finalResources;
+    // Stream requests may use catalog ids from other addons; AIOStreams resolves those
+    // internally, so advertise the stream resource for every id prefix.
+    return this.ctx.finalResources.map((resource) =>
+      resource.name === 'stream'
+        ? { ...resource, idPrefixes: undefined }
+        : resource
+    );
   }
 
   /** Whether any addon in this configuration could answer a meta request. */
