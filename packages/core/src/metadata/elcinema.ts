@@ -9,6 +9,8 @@ import {
   titleMatches,
   variants,
 } from '../parser/arabic.js';
+import { localElcinemaNames } from './elcinema-index.js';
+import type { MediaType } from './merge.js';
 
 /**
  * elCinema bridge: Arabic works are indexed by Arabic/Franco names on releases while
@@ -27,9 +29,23 @@ const namesCache = Cache.getInstance<string, string[]>('elcinema:titles');
 
 export interface ElcinemaLookupOptions {
   year?: number;
+  type?: MediaType;
+  /** IMDb id (`tt...`) for an instant local-index lookup. */
+  imdbId?: string;
+  /** TheTVDB numeric id for an instant local-index lookup. */
+  tvdbId?: number;
   signal?: AbortSignal;
   /** Test hook: replace the network fetcher. */
   fetchPage?: (url: string, signal: AbortSignal) => Promise<string | undefined>;
+}
+
+function localLookupOptions(options: ElcinemaLookupOptions) {
+  return {
+    ...(options.year !== undefined ? { year: options.year } : {}),
+    ...(options.type ? { type: options.type } : {}),
+    ...(options.imdbId ? { imdbId: options.imdbId } : {}),
+    ...(options.tvdbId !== undefined ? { tvdbId: options.tvdbId } : {}),
+  };
 }
 
 const ENTITIES: Record<string, string> = {
@@ -300,6 +316,8 @@ export async function elcinemaNames(
 ): Promise<string[]> {
   const trimmed = title.trim();
   if (!containsArabic(trimmed)) return [];
+  const local = await localElcinemaNames(trimmed, localLookupOptions(options));
+  if (local.length) return local;
   const key = `ar:${arabicNormalized(trimmed)}`;
   const cached = await namesCache.get(key);
   if (cached) return cached;
@@ -354,6 +372,8 @@ export async function elcinemaArabicNames(
 ): Promise<string[]> {
   const trimmed = title.trim();
   if (!trimmed || containsArabic(trimmed)) return [];
+  const local = await localElcinemaNames(trimmed, localLookupOptions(options));
+  if (local.length) return local;
   const key = `en:${latinFolded(trimmed)}:${options.year ?? ''}`;
   const cached = await namesCache.get(key);
   if (cached) return cached;

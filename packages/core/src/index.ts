@@ -67,6 +67,7 @@ export {
   NewznabAddon,
   ProwlarrAddon,
   KnabenAddon,
+  ArabP2PAddon,
   EztvAddon,
   TheRARBGAddon,
   ThePirateBayAddon,

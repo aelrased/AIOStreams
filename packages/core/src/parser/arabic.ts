@@ -16,7 +16,21 @@ export function isArabicCountry(value: string | undefined): boolean {
 
 /** Whether metadata language names Arabic. */
 export function isArabicLanguage(value: string | undefined): boolean {
-  return Boolean(value && /\barabic\b|عربي|عربى|عربية/iu.test(value));
+  return Boolean(
+    value && /\barabic\b|عربي|عربى|عربية|مدبلج|مدبلجة|دبلجة/iu.test(value)
+  );
+}
+
+/** Arabic subtitle-only releases do not count as Arabic audio. */
+const ARABIC_SUBTITLES_ONLY =
+  /\barabic\b[\s._-]*(?:subs?|subbed|subtitles?|subtitle)\b|(?:^|[^\p{L}])(?:مترجم|مترجمة|مترجمه|ترجمة|ترجمه)(?=$|[^\p{L}])/iu;
+const ARABIC_AUDIO_TAG =
+  /\barabic\b[\s._-]*(?:dub|dubbed|audio)\b|(?:^|[^\p{L}])(?:عربي|عربى|عربية|بالعربية|مدبلج|مدبلجة|دبلجة)(?=$|[^\p{L}])/iu;
+
+/** True when a release only advertises Arabic subtitles, not Arabic audio. */
+export function isArabicSubtitlesOnly(text: string): boolean {
+  const spaced = text.replace(/[._]+/g, ' ');
+  return ARABIC_SUBTITLES_ONLY.test(spaced) && !ARABIC_AUDIO_TAG.test(spaced);
 }
 
 /** True when the title contains Arabic-script letters. */
@@ -513,9 +527,17 @@ const RELEASE_PREFIX_WORDS = new Set([
 ]);
 const RELEASE_EPISODE_WORDS = new Set(['الحلقه', 'حلقه', 'الموسم', 'موسم']);
 
+const UNBRACKETED_PREFIX_RE =
+  /^\s*(?:arabp2p|cimaclub|egybest|mycima|wecima|shahid|watchit|akwam|faselhd|cimanow|laroza)[\s._-]+/iu;
+
 function releaseTitleTokens(value: string): string[] {
   const out: string[] = [];
-  for (const token of titleWordTokens(arabicNormalized(value))) {
+  // Tracker/addon tags at the front (`[ArabP2P].Tale.Nazel...`, `ArabP2P.Tale.Nazel...`)
+  // are not part of the work's title.
+  const withoutTag = arabicNormalized(value)
+    .replace(/^\s*(?:\[[^\]]*\]|\([^)]*\))[\s._-]*/u, '')
+    .replace(UNBRACKETED_PREFIX_RE, '');
+  for (const token of titleWordTokens(withoutTag)) {
     // Arabic episode/season markers follow the title (`طالع نازل الحلقة 1`) and must not become
     // part of the title tokens, or short titles would fail to align with their episode releases.
     // `AKA` introduces an alternate release title (`Show.AKA.Other.Name.S01E01`); stop there.

@@ -51,6 +51,7 @@ import {
   newznab,
   prowlarr,
   knaben,
+  arabp2p,
   eztv,
   xtream,
   m3u,
@@ -238,6 +239,7 @@ builtinsRouter.use('/torznab', torznab);
 builtinsRouter.use('/newznab', newznab);
 builtinsRouter.use('/prowlarr', prowlarr);
 builtinsRouter.use('/knaben', knaben);
+builtinsRouter.use('/arabp2p', arabp2p);
 builtinsRouter.use('/eztv', eztv);
 builtinsRouter.use('/therarbg', therarbg);
 builtinsRouter.use('/the-pirate-bay', thePirateBay);

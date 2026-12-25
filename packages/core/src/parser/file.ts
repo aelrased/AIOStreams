@@ -3,6 +3,7 @@ import { ParsedFile } from '../db/schemas.js';
 import { parseTorrentTitleCached } from './title.js';
 import { RESOLUTIONS } from '../utils/constants.js';
 import { mapLanguageCode, convertLangCodeToName } from '../utils/languages.js';
+import { containsArabic, isArabicSubtitlesOnly } from './arabic.js';
 
 /** The pattern tables are module constants, so their entries are built once. */
 const patternEntries = new WeakMap<
@@ -91,6 +92,7 @@ function titleRegex(parsedTitle: string): RegExp {
 
 class FileParser {
   static parse(filename: string): ParsedFile {
+    const rawFilename = filename;
     const parsed = parseTorrentTitleCached(filename);
     const parsedTitle = parsed.title;
     // prevent the title from being parsed for info
@@ -126,7 +128,7 @@ class FileParser {
     if (parsed.group?.toLowerCase() === 'ind') {
       filenameForLangParsing = filenameForLangParsing.replace(/ind/i, '');
     }
-    const languages = [
+    let languages = [
       ...new Set([
         ...matchMultiplePatterns(filenameForLangParsing, PARSE_REGEX.languages),
         ...(parsed.languages || [])
@@ -134,6 +136,13 @@ class FileParser {
           .filter((lang): lang is string => !!lang),
       ]),
     ];
+    // Arabic subtitle tags are not Arabic audio, while Arabic-script release names
+    // (from Arabic trackers/addons) are Arabic-language releases even without a tag.
+    if (isArabicSubtitlesOnly(rawFilename)) {
+      languages = languages.filter((language) => language !== 'Arabic');
+    } else if (containsArabic(rawFilename) && !languages.includes('Arabic')) {
+      languages.push('Arabic');
+    }
 
     const releaseGroup = parsed.group;
     const title = parsedTitle;

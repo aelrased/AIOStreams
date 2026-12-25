@@ -1,5 +1,8 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 // Load the core entry point first; the builtins' dependency graph needs it.
 import '../index.js';
 import { z } from 'zod';
@@ -11,6 +14,7 @@ import {
   titleMatches,
   variants,
 } from '../parser/arabic.js';
+import FileParser from '../parser/file.js';
 import {
   arabicNameOf,
   elcinemaArabicNames,
@@ -20,6 +24,12 @@ import {
   resetElcinemaCache,
   workIds,
 } from './elcinema.js';
+import {
+  elcinemaLocalNames,
+  findElcinemaWork,
+  parseElcinemaIndex,
+  resetElcinemaIndexCache,
+} from './elcinema-index.js';
 import { enrichArabicTitles, parseTmdbPublicTitles } from './arabic-search.js';
 import {
   BaseDebridAddon,
@@ -278,6 +288,199 @@ describe('Arabic title helpers', () => {
     assert.ok(
       queries.some((query) => query.includes('الحلقة 3')),
       JSON.stringify(queries)
+    );
+  });
+
+  it('looks up local elCinema works instantly by IMDb and TVDB ids', () => {
+    const state = parseElcinemaIndex(
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            id: '9001',
+            type: 'movie',
+            year: 2014,
+            ar: 'الفيل الأزرق',
+            en: 'The Blue Elephant',
+            imdbId: 'tt1234567',
+          },
+          {
+            id: '9002',
+            type: 'series',
+            year: 2026,
+            ar: 'طالع نازل',
+            en: "Tale' Nazel",
+            tvdbId: 5555,
+          },
+        ],
+      })
+    );
+    assert.equal(state.works.length, 2);
+    assert.equal(
+      findElcinemaWork(state, 'Anything', { imdbId: 'TT1234567' })?.id,
+      '9001'
+    );
+    assert.equal(
+      findElcinemaWork(state, 'Anything', { tvdbId: 5555 })?.id,
+      '9002'
+    );
+    assert.ok(
+      elcinemaLocalNames(state, 'الفيل الأزرق', {
+        imdbId: 'tt1234567',
+      }).includes('The Blue Elephant')
+    );
+    assert.ok(
+      elcinemaLocalNames(state, 'The Blue Elephant', {
+        imdbId: 'tt1234567',
+      }).includes('الفيل الأزرق')
+    );
+    assert.ok(
+      elcinemaLocalNames(state, "Tale' Nazel", { tvdbId: 5555 }).includes(
+        'طالع نازل'
+      )
+    );
+  });
+
+  it('uses the local elCinema index for enrichment without country or language', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'aios-elcinema-index-'));
+    const file = join(dir, 'index.json');
+    await writeFile(
+      file,
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            id: '777',
+            type: 'movie',
+            year: 2024,
+            ar: 'فيلم تجريبي',
+            en: 'Test Local Work',
+            imdbId: 'tt1234567',
+          },
+        ],
+      })
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = file;
+    resetElcinemaIndexCache();
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'Test Local Work',
+          titles: [{ title: 'Test Local Work', language: 'en' }],
+          year: 2024,
+          type: 'movie',
+          imdbId: 'tt1234567',
+        },
+        { fetchPage: async () => undefined }
+      );
+      assert.ok(result.arabicTitles.some((title) => containsArabic(title)));
+      assert.ok(result.aliases.some((alias) => alias.title === 'فيلم تجريبي'));
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('still asks elCinema when TMDB public titles are Latin-only', async () => {
+    await resetElcinemaCache();
+    const localMiss = join(
+      await mkdtemp(join(tmpdir(), 'aios-elcinema-empty-')),
+      'missing.json'
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = localMiss;
+    resetElcinemaIndexCache();
+    const fetched: string[] = [];
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'Some English Title',
+          titles: [{ title: 'Some English Title', language: 'en' }],
+          country: 'Egypt',
+          year: 2024,
+          publicTitles: ['Some English Title'],
+        },
+        {
+          fetchPage: async (url) => {
+            fetched.push(url);
+            if (url.includes('/en/search/'))
+              return '<a href="/work/42/">work</a>';
+            if (url === 'https://elcinema.com/work/42/')
+              return '<title>العنوان العربي (2024) - elCinema.com</title><h1>العنوان العربي (2024)</h1>';
+            if (url.includes('/en/work/42/'))
+              return '<title>Some English Title (2024) - elCinema.com</title><h1>Some English Title (2024)</h1>';
+            return undefined;
+          },
+        }
+      );
+      assert.ok(fetched.length > 0);
+      assert.ok(result.arabicTitles.includes('العنوان العربي'));
+      assert.ok(
+        result.aliases.some((alias) => alias.title === 'العنوان العربي')
+      );
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('strips Arabic tracker prefixes when matching release titles', () => {
+    const bases = ['الفيل الأزرق'];
+    for (const prefix of [
+      'arabp2p.',
+      'egybest.',
+      'cimaclub.',
+      'mycima.',
+      'wecima.',
+      'shahid.',
+      'watchit.',
+      'akwam.',
+      'faselhd.',
+      'cimanow.',
+      'laroza.',
+    ]) {
+      assert.ok(
+        titleMatches(bases, `${prefix}الفيل.الأزرق.2014.1080p.WEB-DL`),
+        prefix
+      );
+    }
+  });
+
+  it('detects Arabic language tags and excludes subtitle-only releases', () => {
+    assert.ok(
+      FileParser.parse('فيلم.عربي.مدبلج.2024.1080p').languages.includes(
+        'Arabic'
+      )
+    );
+    assert.ok(
+      FileParser.parse('Film.2024.عربي.1080p').languages.includes('Arabic')
+    );
+    assert.ok(
+      FileParser.parse('Film.2024.بالعربية.1080p').languages.includes('Arabic')
+    );
+    assert.ok(
+      !FileParser.parse('Film.2024.1080p.Arabic.مترجم').languages.includes(
+        'Arabic'
+      )
+    );
+    assert.ok(
+      !FileParser.parse('Film.2024.1080p.مترجم').languages.includes('Arabic')
+    );
+    assert.ok(
+      !FileParser.parse('Film.2024.1080p.مترجمه').languages.includes('Arabic')
+    );
+    assert.ok(
+      FileParser.parse('Film.2024.1080p.Arabic.Dubbed').languages.includes(
+        'Arabic'
+      )
+    );
+    assert.ok(
+      FileParser.parse('طالع نازل الحلقة 3 1080p').languages.includes('Arabic')
     );
   });
 });

@@ -974,6 +974,36 @@ export const builtinsSchema = {
       secret: false,
     },
   },
+  arabp2p: {
+    url: {
+      schema: urlString,
+      default: 'https://www.arabp2p.net',
+      label: 'ArabP2P URL',
+      env: 'BUILTIN_ARABP2P_URL',
+      description: 'Base URL for the ArabP2P built-in addon.',
+      requiresRestart: false,
+      secret: false,
+    },
+    defaultTimeout: {
+      schema: optionalPositiveInt,
+      default: null,
+      label: 'ArabP2P default timeout (ms)',
+      env: 'BUILTIN_DEFAULT_ARABP2P_TIMEOUT',
+      description: 'Default timeout for ArabP2P requests.',
+      requiresRestart: false,
+      secret: false,
+    },
+    requestTimeout: {
+      schema: positiveInt,
+      default: 8000,
+      label: 'ArabP2P request timeout (ms)',
+      env: 'BUILTIN_ARABP2P_REQUEST_TIMEOUT',
+      description:
+        'How long a login, search or torrent download request to ArabP2P may take.',
+      requiresRestart: false,
+      secret: false,
+    },
+  },
   easynews: {
     searchTimeout: {
       schema: positiveInt,

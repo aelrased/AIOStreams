@@ -24,7 +24,7 @@ import {
   reconcileParsedName,
   titleMatchWithLang,
 } from '../parser/utils.js';
-import { titleMatches } from '../parser/arabic.js';
+import { containsArabic, titleMatches } from '../parser/arabic.js';
 import { normaliseCountryCode } from '../utils/countries.js';
 import { partial_ratio } from 'fuzzball';
 import { formatBitrate, formatBytes } from '../formatters/utils.js';
@@ -489,6 +489,14 @@ class StreamFilterer {
         [];
       this.requestedTitleStrings.set(requestedMetadata, requestedTitleStrings);
     }
+    const requestedArabicTitles = (requestedMetadata?.titles ?? [])
+      .filter(
+        (title) =>
+          Boolean(title.title) &&
+          (title.language?.toLowerCase() === 'ar' ||
+            containsArabic(title.title))
+      )
+      .map((title) => title.title);
 
     if (requestedTitleStrings.length) {
       let reconcileSliceStart = performance.now();
@@ -965,7 +973,15 @@ class StreamFilterer {
           requestedTitles.length &&
           titleMatches(requestedTitles, streamTitle)
         ) {
-          result = { matched: true };
+          const matchedTitle = requestedMetadata.titles.find(
+            (title) => title.title && titleMatches([title.title], streamTitle)
+          );
+          result = {
+            matched: true,
+            ...(matchedTitle?.language
+              ? { language: matchedTitle.language }
+              : {}),
+          };
         }
       }
 
@@ -2031,6 +2047,27 @@ class StreamFilterer {
       }
 
       // languages
+      // A release matched by an Arabic alias (from elCinema/TMDB/Franco enrichment) is an
+      // Arabic release even when its name has no Arabic script or language tag. Infer this
+      // before the language filters so external Arabic sources are not dropped by
+      // `requiredLanguages: ['Arabic']`; untagged streams are still not treated as specific
+      // when another language was explicitly inferred earlier.
+      if (!skipLanguageFiltering && requestedArabicTitles.length > 0) {
+        const fileLanguages = file?.languages ?? [];
+        const hasOnlyNonSpecificLanguages = fileLanguages.every((language) =>
+          NON_SPECIFIC_LANGUAGES.includes(language)
+        );
+        const streamTitle = stream.parsedFile?.title;
+        if (
+          stream.parsedFile &&
+          hasOnlyNonSpecificLanguages &&
+          streamTitle &&
+          titleMatches(requestedArabicTitles, streamTitle)
+        ) {
+          stream.parsedFile.languages.push('Arabic');
+        }
+      }
+
       if (
         !skipLanguageFiltering &&
         this.userData.excludedLanguages?.length &&

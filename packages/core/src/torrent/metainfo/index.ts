@@ -24,6 +24,7 @@ export {
   type TorrentMeta,
   type TorrentRef,
 } from './fetch.js';
+export { storeFile } from './store.js';
 
 const logger = createLogger('torrent');
 

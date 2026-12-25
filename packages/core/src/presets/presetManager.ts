@@ -68,6 +68,7 @@ import { ProwlarrPreset } from './prowlarr.js';
 import { JackettPreset } from './jackett.js';
 import { NZBHydraPreset } from './nzbhydra.js';
 import { KnabenPreset } from './knaben.js';
+import { ArabP2PPreset } from './arabp2p.js';
 import { LibraryPreset } from './library.js';
 import { EztvPreset } from './eztv.js';
 import { XtreamPreset } from './xtream.js';
@@ -107,6 +108,7 @@ let PRESET_LIST: string[] = [
   'sootio',
   'zilean',
   'knaben',
+  'arabp2p',
   'library',
   'eztv',
   'therarbg',
@@ -347,6 +349,8 @@ export class PresetManager {
         return NZBHydraPreset;
       case 'knaben':
         return KnabenPreset;
+      case 'arabp2p':
+        return ArabP2PPreset;
       case 'cauldron':
         return CauldronPreset;
       case 'library':

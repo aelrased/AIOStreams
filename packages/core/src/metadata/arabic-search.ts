@@ -13,6 +13,8 @@ import {
   elcinemaNames,
   type ElcinemaLookupOptions,
 } from './elcinema.js';
+import { localElcinemaWork } from './elcinema-index.js';
+import type { MediaType } from './merge.js';
 import type { MetadataTitle } from './utils.js';
 
 const PUBLIC_TITLES_CACHE_TTL = 6 * 60 * 60;
@@ -135,6 +137,9 @@ export interface ArabicEnrichmentInput {
   originalLanguage?: string;
   country?: string;
   year?: number;
+  type?: MediaType;
+  imdbId?: string;
+  tvdbId?: number;
   /** TMDB public `/titles` rows, or a lazy loader for no-key profiles. */
   publicTitles?: string[] | (() => Promise<string[]>);
 }
@@ -161,13 +166,26 @@ export async function enrichArabicTitles(
     (ARAB_COUNTRIES.has(input.country.toUpperCase()) ||
       isArabicCountry(input.country))
   );
-  const relevant =
+  const localLookup = {
+    ...(input.year !== undefined ? { year: input.year } : {}),
+    ...(input.type ? { type: input.type } : {}),
+    ...(input.imdbId ? { imdbId: input.imdbId } : {}),
+    ...(input.tvdbId !== undefined ? { tvdbId: input.tvdbId } : {}),
+  };
+  const metadataRelevant =
     arabicExisting.length > 0 ||
     input.originalLanguage?.toLowerCase() === 'ar' ||
     input.originalLanguage?.toLowerCase() === 'ara' ||
     isArabicLanguage(input.originalLanguage) ||
     countryRelevant;
-  if (!relevant) return { aliases: [], arabicTitles: [] };
+  // A direct hit in the local elCinema catalogue is enough to enrich even when the
+  // metadata source omitted the work's language and country (common for Cinemeta).
+  const localMatch = metadataRelevant
+    ? undefined
+    : await localElcinemaWork(input.title || existing[0] || '', localLookup);
+  if (!metadataRelevant && !localMatch) {
+    return { aliases: [], arabicTitles: [] };
+  }
 
   const latinNames: string[] = [];
   const extraArabic: string[] = [];
@@ -184,12 +202,20 @@ export async function enrichArabicTitles(
     else push(latinNames, trimmed);
   }
 
-  if (publicTitles.length === 0) {
+  const lookupOptions: ElcinemaLookupOptions = {
+    ...options,
+    year: input.year,
+    ...(input.type ? { type: input.type } : {}),
+    ...(input.imdbId ? { imdbId: input.imdbId } : {}),
+    ...(input.tvdbId !== undefined ? { tvdbId: input.tvdbId } : {}),
+  };
+
+  // Public TMDB aliases sometimes contain only Latin names; still ask elCinema when no
+  // Arabic spelling was returned instead of skipping it merely because the list was non-empty.
+  const publicHasArabic = publicTitles.some((title) => containsArabic(title));
+  if (!publicHasArabic) {
     for (const title of arabicExisting.slice(0, 2)) {
-      const found = await elcinemaNames(title, {
-        ...options,
-        year: input.year,
-      });
+      const found = await elcinemaNames(title, lookupOptions);
       for (const name of found) {
         if (containsArabic(name)) push(extraArabic, name);
         else push(latinNames, name);
@@ -199,10 +225,7 @@ export async function enrichArabicTitles(
     if (arabicExisting.length === 0) {
       const query = input.title || existing[0];
       if (query) {
-        const found = await elcinemaArabicNames(query, {
-          ...options,
-          year: input.year,
-        });
+        const found = await elcinemaArabicNames(query, lookupOptions);
         for (const name of found) {
           if (containsArabic(name)) push(extraArabic, name);
           else push(latinNames, name);

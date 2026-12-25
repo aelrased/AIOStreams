@@ -6,6 +6,7 @@ export * from './torznab/index.js';
 export * from './newznab/index.js';
 export * from './prowlarr/index.js';
 export * from './knaben/index.js';
+export * from './arabp2p/index.js';
 export * from './eztv/index.js';
 export * from './therarbg/index.js';
 export * from './the-pirate-bay/index.js';

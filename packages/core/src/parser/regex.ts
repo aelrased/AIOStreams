@@ -152,7 +152,9 @@ export const PARSE_REGEX: PARSE_REGEX = {
     Japanese: createLanguageRegex('japanese|jap|jpn'),
     Chinese: createLanguageRegex('chinese|chi'),
     Russian: createLanguageRegex('russian|rus'),
-    Arabic: createLanguageRegex('arabic|ara'),
+    Arabic: createLanguageRegex(
+      'arabic|ara|عربي|عربى|عربية|بالعربية|مدبلج(?:ة)?|دبلجة'
+    ),
     Portuguese: createLanguageRegex('portuguese'),
     'Portuguese (Brazil)': createLanguageRegex(
       'portuguese[ .\\-_]?brazil|pt[ .\\-_]?br'

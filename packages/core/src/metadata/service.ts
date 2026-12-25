@@ -464,6 +464,9 @@ export class MetadataService {
                   originalLanguage: merged.originalLanguage,
                   country: merged.country,
                   year: merged.year,
+                  type: mediaType,
+                  imdbId,
+                  tvdbId: tvdbId ?? merged.tvdbId ?? undefined,
                   publicTitles:
                     !tmdbAvailable && merged.tmdbId
                       ? () =>

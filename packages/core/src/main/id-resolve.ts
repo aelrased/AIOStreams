@@ -85,6 +85,7 @@ const NOISE_SEGMENTS = new Set([
   'akwam',
   'anilist',
   'arabcity',
+  'arabp2p',
   'arabseed',
   'asa',
   'cimaclub',
