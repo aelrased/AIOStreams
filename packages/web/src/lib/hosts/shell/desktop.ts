@@ -12,7 +12,7 @@ import {
 } from './bridge';
 import { shellDownloads } from './downloads';
 import { appEngine, keepSubtitleFont } from './player';
-import { desktopStreams } from './streams';
+import { desktopStreams, ifEngine } from './streams';
 import { shellUpdates } from './updates';
 import { resolveYouTube } from './youtube';
 
@@ -92,6 +92,8 @@ export function restartApp(): void {
 
 const send = (message: PageMessage) => appBridge()?.send(message);
 
+const pageFit = bridgeStore('page-fit');
+
 const appWindow: AppWindow = {
   get systemButtons() {
     return appBridge()?.platform === 'macos';
@@ -113,6 +115,8 @@ const appWindow: AppWindow = {
   showButtons(visible) {
     if (appWindow.systemButtons) send({ type: 'window-buttons', visible });
   },
+  fit: (least) => send({ type: 'page-fit', least }),
+  fitted: pageFit.get,
 };
 
 export const desktopHost = appHost({
@@ -144,8 +148,7 @@ export const desktopHost = appHost({
   },
   resolveYouTube,
   get streams() {
-    const bridge = appBridge();
-    return bridge?.torrents || bridge?.usenet ? desktopStreams : undefined;
+    return ifEngine(desktopStreams);
   },
   downloads: {
     ...shellDownloads,
