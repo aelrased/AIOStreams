@@ -552,4 +552,16 @@ describe('Arabic title helpers', () => {
       FileParser.parse('طالع نازل الحلقة 3 1080p').languages.includes('Arabic')
     );
   });
+
+  it('parses Arabic episode markers into title, season and episode', () => {
+    const parsed = FileParser.parse('طالع نازل الحلقة 3 1080p WEB-DL');
+    assert.equal(parsed.title, 'طالع نازل');
+    assert.deepEqual(parsed.episodes, [3]);
+    assert.equal(parsed.seasons, undefined);
+    const withSeason = FileParser.parse('مسلسل تجريبي الموسم 2 الحلقة 5 720p');
+    assert.equal(withSeason.title, 'مسلسل تجريبي');
+    assert.deepEqual(withSeason.seasons, [2]);
+    assert.deepEqual(withSeason.episodes, [5]);
+    assert.ok(withSeason.seasonPack === false);
+  });
 });

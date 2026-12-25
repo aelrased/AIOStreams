@@ -188,6 +188,9 @@ export const NEWZNAB_INDEXERS: {
 export class NewznabPreset extends BuiltinAddonPreset {
   static override get METADATA() {
     const supportedResources = [constants.STREAM_RESOURCE];
+    // Slow indexers (e.g. NZB Atlas title searches can take ~10s) need more than the
+    // 7s generic preset timeout or every search is aborted before it returns.
+    const defaultTimeout = Math.max(appConfig.presets.defaultTimeout, 30000);
     const supportedServices = [
       constants.TORBOX_SERVICE,
       constants.NZBDAV_SERVICE,
@@ -245,7 +248,7 @@ export class NewznabPreset extends BuiltinAddonPreset {
         name: 'Timeout (ms)',
         description: 'The timeout for this addon',
         type: 'number',
-        default: appConfig.presets.defaultTimeout,
+        default: defaultTimeout,
         constraints: {
           min: appConfig.userLimits.timeouts.minTimeout,
           max: appConfig.userLimits.timeouts.maxTimeout,
@@ -358,7 +361,7 @@ export class NewznabPreset extends BuiltinAddonPreset {
       NAME: 'Newznab',
       LOGO: '',
       URL: [`${appConfig.bootstrap.internalUrl}/builtins/newznab`],
-      TIMEOUT: appConfig.presets.defaultTimeout,
+      TIMEOUT: defaultTimeout,
       USER_AGENT: appConfig.http.defaultUserAgent,
       SUPPORTED_SERVICES: supportedServices,
       DESCRIPTION: 'An addon to get usenet results from a Newznab endpoint.',

@@ -5,7 +5,11 @@ import { parseTorrentTitleCached } from './title.js';
 import { BoundedMap } from '../utils/bounded-map.js';
 import { RESOLUTIONS } from '../utils/constants.js';
 import { mapLanguageCode, convertLangCodeToName } from '../utils/languages.js';
-import { containsArabic, isArabicSubtitlesOnly } from './arabic.js';
+import {
+  containsArabic,
+  isArabicSubtitlesOnly,
+  parseReleaseTiming,
+} from './arabic.js';
 
 /** The pattern tables are module constants, so their entries are built once. */
 const patternEntries = new WeakMap<
@@ -167,7 +171,36 @@ class FileParser {
     }
 
     const releaseGroup = parsed.group;
-    const title = parsedTitle;
+    let title = parsedTitle;
+    // The release parser treats Arabic episode markers (`الحلقة 1`, `الموسم 2`) as
+    // tokens: it leaves them out of seasons/episodes and can read the episode number as
+    // the whole title. Recover the Arabic title before the marker and the numbers.
+    if (containsArabic(rawFilename)) {
+      const marker = rawFilename.match(
+        /[.\s_-](?:الحلقة|الحلقه|الموسم)[.\s_-]/u
+      );
+      const arabicTitle = marker
+        ? rawFilename
+            .slice(0, marker.index)
+            .replace(/[._-]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : undefined;
+      if (arabicTitle && containsArabic(arabicTitle)) {
+        title = arabicTitle;
+      }
+    }
+    const arabicTiming = containsArabic(rawFilename)
+      ? parseReleaseTiming(rawFilename)
+      : {};
+    const seasons =
+      parsed.seasons?.length || arabicTiming.season === undefined
+        ? parsed.seasons
+        : [arabicTiming.season];
+    const episodes =
+      parsed.episodes?.length || arabicTiming.episode === undefined
+        ? parsed.episodes
+        : [arabicTiming.episode];
     const year = parsed.year ? parsed.year.toString() : undefined;
     const country = parsed.country;
     const episodeTitle = parsed.episodeTitle;
@@ -200,11 +233,11 @@ class FileParser {
       site: parsed.site,
       container: parsed.container,
       extension: parsed.extension,
-      seasons: parsed.seasons,
+      seasons,
       volumes: parsed.volumes,
-      episodes: parsed.episodes,
+      episodes,
       date: parsed.date,
-      seasonPack: !!(parsed.seasons?.length && !parsed.episodes?.length),
+      seasonPack: !!(seasons?.length && !episodes?.length),
     };
   }
 }

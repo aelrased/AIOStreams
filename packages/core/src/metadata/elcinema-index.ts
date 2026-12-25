@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
@@ -40,9 +41,16 @@ export interface ElcinemaIndexState {
 }
 
 export function elcinemaIndexPath(): string {
-  return resolve(
-    process.env.ELCINEMA_INDEX_FILE ?? '.quantum-elcinema-index.json'
-  );
+  const configured = process.env.ELCINEMA_INDEX_FILE;
+  if (configured) return resolve(configured);
+  const filename = '.quantum-elcinema-index.json';
+  const cwdPath = resolve(filename);
+  if (existsSync(cwdPath)) return cwdPath;
+  // Deployed dists may be launched from another directory; look beside the
+  // repository root as well (packages/core/{src,dist}/metadata -> 4 levels up).
+  const repoPath = resolve(import.meta.dirname, '../../../..', filename);
+  if (existsSync(repoPath)) return repoPath;
+  return cwdPath;
 }
 
 function storedTitle(value: unknown): string | undefined {

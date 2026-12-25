@@ -22,6 +22,7 @@ RUN apt-get update \
 
 # Copy LICENSE file.
 COPY LICENSE ./
+COPY .quantum-elcinema-index.json ./
 
 # Copy the relevant package.json and package-lock.json files.
 COPY package*.json ./
@@ -88,6 +89,7 @@ COPY --from=builder /build/packages/server/src/static ./packages/server/dist/sta
 
 COPY --from=builder /build/resources ./resources
 COPY --from=builder /build/scripts ./scripts
+COPY --from=builder /build/.quantum-elcinema-index.json ./
 
 COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/packages/core/node_modules ./packages/core/node_modules
