@@ -293,6 +293,66 @@ describe('Newznab ID search fallback', () => {
     );
   });
 
+  it('finds an Arabic-titled episode when Cinemeta only gives the English title', async () => {
+    const calls: string[] = [];
+    const arabicRelease = {
+      ...result,
+      title: 'طالع نازل الحلقة 3 1080p WEB-DL',
+      guid: 'talea-short-arabic-3',
+    };
+    const api = {
+      style: nabQueryStyle(undefined),
+      getCapabilities: async () => CAPABILITIES,
+      search: async (
+        searchFunction: string,
+        params: Record<string, string>
+      ) => {
+        const q = params.q ?? '';
+        calls.push(q);
+        if (searchFunction !== 'search') {
+          return { results: [], total: 0 };
+        }
+        if (q === 'طالع نازل الحلقة 3') {
+          return { results: [arabicRelease], total: 1 };
+        }
+        return { results: [], total: 0 };
+      },
+    };
+    const addon = new TestNabAddon(api);
+    const parsedId = IdParser.parse('tt48434821:1:3', 'series');
+    const response = await addon.exposePerformSearch(parsedId, {
+      primaryTitle: 'Up and Down',
+      titles: [
+        'Up and Down',
+        'طالع نازل: الحب اللي كان',
+        'طالع نازل',
+        'Talae Nazil',
+      ],
+      titlesWithLang: [
+        { title: 'Up and Down', language: 'en' },
+        { title: 'طالع نازل: الحب اللي كان', language: 'ar' },
+        { title: 'طالع نازل', language: 'ar' },
+      ],
+      arabicTitles: [
+        'Talae Nazil',
+        'Talea Nazel',
+        'طالع نازل: الحب اللي كان',
+        'طالع نازل',
+      ],
+      year: 2026,
+      imdbId: 'tt48434821',
+      season: 1,
+      episode: 3,
+    });
+    assert.ok(calls.includes('طالع نازل الحلقة 3'), JSON.stringify(calls));
+    assert.ok(
+      calls.some((query) => query.toLowerCase() === 'talea nazel s01e03'),
+      JSON.stringify(calls)
+    );
+    assert.equal(response.results.length, 1);
+    assert.equal(response.results[0]?.guid, 'talea-short-arabic-3');
+  });
+
   it('searches Arabic episode names with الحلقة and keeps relevant releases', async () => {
     const calls: string[] = [];
     const arabicRelease = {

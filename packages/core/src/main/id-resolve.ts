@@ -290,7 +290,10 @@ async function resolveLocalElcinemaId(
       title,
       mediaType ? { type: mediaType } : {}
     );
-    if (!work) return undefined;
+    // Only redirect to an elCinema entry that actually represents an Arabic
+    // title; an English-only catalogue entry must not shadow Cinemeta for a
+    // foreign work.
+    if (!work?.ar) return undefined;
     if (work.imdbId) return work.imdbId;
     if (mediaType === 'series' && work.tvdbId !== undefined) {
       const id = `tvdb:${work.tvdbId}`;

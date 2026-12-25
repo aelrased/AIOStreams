@@ -39,7 +39,37 @@ import {
 import { SceneMappingDataset } from './scene-mappings.js';
 import { resolveCrossProviderIds } from './id-resolution.js';
 import { SkyhookMetadata } from './skyhook.js';
-import { enrichArabicTitles, tmdbPublicTitles } from './arabic-search.js';
+import {
+  ARABIC_ENRICHMENT_TIMEOUT_MS,
+  enrichArabicTitles,
+  tmdbPublicTitles,
+} from './arabic-search.js';
+
+/**
+ * Arabic enrichment is optional and must never hold up metadata/stream
+ * resolution. The underlying lookup keeps running in the background so its
+ * result is cached for the next request.
+ */
+function withEnrichmentTimeout<T>(
+  promise: Promise<T>,
+  ms: number
+): Promise<T | undefined> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: T | undefined) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(undefined), ms);
+    timer.unref?.();
+    promise.then(
+      (value) => finish(value),
+      () => finish(undefined)
+    );
+  });
+}
 
 const logger = createLogger('metadata-service');
 
@@ -458,28 +488,31 @@ export class MetadataService {
             let arabicTitles: string[] | undefined;
             if (appConfig.metadata.elcinema?.enabled !== false) {
               try {
-                const enrichment = await enrichArabicTitles({
-                  title: merged.title,
-                  titles: merged.titles,
-                  originalLanguage: merged.originalLanguage,
-                  country: merged.country,
-                  year: merged.year,
-                  type: mediaType,
-                  imdbId,
-                  tvdbId: tvdbId ?? merged.tvdbId ?? undefined,
-                  publicTitles:
-                    !tmdbAvailable && merged.tmdbId
-                      ? () =>
-                          tmdbPublicTitles({
-                            id: Number(merged.tmdbId),
-                            mediaType,
-                          })
-                      : undefined,
-                });
-                arabicTitles = enrichment.arabicTitles.length
+                const enrichment = await withEnrichmentTimeout(
+                  enrichArabicTitles({
+                    title: merged.title,
+                    titles: merged.titles,
+                    originalLanguage: merged.originalLanguage,
+                    country: merged.country,
+                    year: merged.year,
+                    type: mediaType,
+                    imdbId,
+                    tvdbId: tvdbId ?? merged.tvdbId ?? undefined,
+                    publicTitles:
+                      !tmdbAvailable && merged.tmdbId
+                        ? () =>
+                            tmdbPublicTitles({
+                              id: Number(merged.tmdbId),
+                              mediaType,
+                            })
+                        : undefined,
+                  }),
+                  ARABIC_ENRICHMENT_TIMEOUT_MS
+                );
+                arabicTitles = enrichment?.arabicTitles.length
                   ? enrichment.arabicTitles
                   : undefined;
-                if (enrichment.aliases.length) {
+                if (enrichment?.aliases.length) {
                   contributions.elcinema = { aliases: enrichment.aliases };
                   merged = mergeMetadata(contributions, mediaType);
                 }

@@ -12,6 +12,7 @@ import {
   formatZodError,
   makeRequest,
   DistributedLock,
+  registerLockErrorClass,
 } from '../../utils/index.js';
 import { config as appConfig } from '../../config/index.js';
 import { searchWithBackgroundRefresh } from '../utils/general.js';
@@ -25,15 +26,19 @@ const logger = createLogger('easynews');
 export type EasynewsApiVersion = '2.0' | '3.0';
 
 /**
- * Easynews serves at most two concurrent searches per account on the 2.0
- * endpoint. The 3.0 endpoint is not limited, but it is fenced by the same counter: while two 2.0
- * requests are in flight, a 3.0 request is stalled too, so any 2.0 use pins the
- * whole account to the lower limit.
+ * Easynews rate-limits each account with HTTP 429 when several searches run at
+ * once, including on the 3.0 endpoint. Two in-flight searches per account is
+ * what it reliably serves; additional requests wait in this queue rather than
+ * failing and dropping results.
  */
 const SEARCH_CONCURRENCY: Record<EasynewsApiVersion, number> = {
   '2.0': 2,
-  '3.0': 10,
+  '3.0': 2,
 };
+
+/** Retries after an Easynews 429/503, waiting for its Retry-After header. */
+const RATE_LIMIT_RETRIES = 2;
+const DEFAULT_RETRY_AFTER_MS = 5000;
 
 /**
  * The cap follows the account rather than the IP, so one limiter per account
@@ -206,12 +211,14 @@ export class EasynewsApiError extends Error {
   constructor(
     message: string,
     public readonly status?: number,
-    public readonly statusText?: string
+    public readonly statusText?: string,
+    public readonly retryAfterMs?: number
   ) {
     super(message);
     this.name = 'EasynewsApiError';
   }
 }
+registerLockErrorClass(EasynewsApiError);
 
 /**
  * Minimum duration in seconds to filter out samples
@@ -469,22 +476,45 @@ export class EasynewsApi {
   ): Promise<ParsedSearchResponse> {
     logger.debug(`Searching Easynews page ${page} for: ${query}`);
 
-    for (let attempt = 1; ; attempt++) {
-      const result = await this._searchOnce(url);
-      if (result) {
-        return result;
+    let emptyAttempts = 0;
+    let rateLimitAttempts = 0;
+    for (;;) {
+      try {
+        const result = await this._searchOnce(url);
+        if (result) {
+          return result;
+        }
+        emptyAttempts++;
+        if (emptyAttempts > EMPTY_RESPONSE_RETRIES) {
+          throw new EasynewsApiError('Easynews returned an empty response');
+        }
+        logger.warn('Easynews returned an empty response, retrying', {
+          query,
+          page,
+          attempt: emptyAttempts,
+        });
+        await new Promise((resolve) =>
+          setTimeout(resolve, EMPTY_RESPONSE_RETRY_DELAY)
+        );
+      } catch (error) {
+        if (
+          error instanceof EasynewsApiError &&
+          (error.status === 429 || error.status === 503) &&
+          rateLimitAttempts < RATE_LIMIT_RETRIES
+        ) {
+          rateLimitAttempts++;
+          const waitMs = error.retryAfterMs ?? DEFAULT_RETRY_AFTER_MS;
+          logger.warn('Easynews rate limited, retrying', {
+            query,
+            page,
+            attempt: rateLimitAttempts,
+            waitMs,
+          });
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
+          continue;
+        }
+        throw error;
       }
-      if (attempt > EMPTY_RESPONSE_RETRIES) {
-        throw new EasynewsApiError('Easynews returned an empty response');
-      }
-      logger.warn('Easynews returned an empty response, retrying', {
-        query,
-        page,
-        attempt,
-      });
-      await new Promise((resolve) =>
-        setTimeout(resolve, EMPTY_RESPONSE_RETRY_DELAY)
-      );
     }
   }
 
@@ -514,10 +544,16 @@ export class EasynewsApi {
       }
 
       if (!response.ok) {
+        const retryAfter = Number(response.headers.get('retry-after'));
+        const retryAfterMs =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(retryAfter * 1000, 10_000)
+            : undefined;
         throw new EasynewsApiError(
           `Search failed: HTTP ${response.status}`,
           response.status,
-          response.statusText
+          response.statusText,
+          retryAfterMs
         );
       }
 

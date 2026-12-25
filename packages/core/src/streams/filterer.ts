@@ -26,7 +26,11 @@ import {
   reconcileParsedName,
   titleMatchWithLang,
 } from '../parser/utils.js';
-import { containsArabic, titleMatches } from '../parser/arabic.js';
+import {
+  containsArabic,
+  isArabicLanguage,
+  titleMatches,
+} from '../parser/arabic.js';
 import { normaliseCountryCode } from '../utils/countries.js';
 import { partial_ratio } from 'fuzzball';
 import { formatBitrate, formatBytes } from '../formatters/utils.js';
@@ -489,14 +493,28 @@ class StreamFilterer {
         [];
       this.requestedTitleStrings.set(requestedMetadata, requestedTitleStrings);
     }
-    const requestedArabicTitles = (requestedMetadata?.titles ?? [])
-      .filter(
-        (title) =>
-          Boolean(title.title) &&
-          (title.language?.toLowerCase() === 'ar' ||
-            containsArabic(title.title))
-      )
-      .map((title) => title.title);
+    // Only Arabic-original works get Arabic-language inference. Foreign works
+    // often carry a TMDB Arabic translation alias, which must not make their
+    // English releases look like Arabic audio.
+    const requestedIsArabicWork =
+      Boolean(requestedMetadata?.arabicTitles?.length) ||
+      isArabicLanguage(requestedMetadata?.originalLanguage) ||
+      Boolean(
+        requestedMetadata?.title && containsArabic(requestedMetadata.title)
+      );
+    const requestedArabicTitles = requestedIsArabicWork
+      ? (requestedMetadata?.titles ?? [])
+          .filter(
+            (title) =>
+              Boolean(title.title) &&
+              (title.language?.toLowerCase() === 'ar' ||
+                containsArabic(title.title))
+          )
+          .map((title) => title.title)
+      : [];
+    const requestedMatchTitles = (requestedMetadata?.titles ?? [])
+      .map((title) => title.title)
+      .filter(Boolean);
 
     if (requestedTitleStrings.length) {
       for (const stream of streams) {
@@ -909,7 +927,6 @@ class StreamFilterer {
         return true;
       }
 
-      let streamTitle = stream.parsedFile?.title;
       if (
         titleMatchingOptions.requestTypes?.length &&
         (!titleMatchingOptions.requestTypes.includes(type) ||
@@ -925,59 +942,105 @@ class StreamFilterer {
         return true;
       }
 
-      if (!streamTitle || !stream.filename) {
+      // The parsed file name carries the release title when it names the show
+      // (`Avatar.The.Last.Airbender.S01E01...`), but files inside a pack are
+      // often named only `S01E01.mkv` or by the episode title (`Aang.mkv`). The
+      // pack/torrent name still identifies the show, so for pack files also try
+      // the folder and torrent titles. Plain movie files use only their parsed
+      // title, keeping the common path as cheap as before.
+      const parsedTitle = stream.parsedFile?.title?.trim();
+      const usePackTitles =
+        !parsedTitle ||
+        Boolean(stream.parsedFile?.seasonPack) ||
+        Boolean(stream.parsedFile?.seasons?.length) ||
+        Boolean(stream.parsedFile?.episodes?.length);
+      const titleCandidates: string[] = [];
+      const addTitleCandidate = (title: string | undefined) => {
+        const trimmed = title?.trim();
+        if (trimmed && !titleCandidates.includes(trimmed)) {
+          titleCandidates.push(trimmed);
+        }
+      };
+      addTitleCandidate(parsedTitle);
+      if (usePackTitles) {
+        addTitleCandidate(stream.folderName);
+        addTitleCandidate(stream.torrent?.title);
+      }
+
+      if (titleCandidates.length === 0 || !stream.filename) {
         // only filter out movies without a year as series results usually don't include a year
         return false;
       }
 
-      streamTitle = preprocessTitle(
-        streamTitle,
-        [stream.filename, stream.folderName],
-        requestedTitleStrings
-      );
-
-      const normalisedStreamTitle = normaliseTitle(streamTitle);
+      const nameHints = [
+        stream.filename,
+        stream.folderName,
+        stream.torrent?.title,
+        stream.torrent?.file,
+      ];
 
       // Single-pass match that also returns the language of the best matching title
-      let result: { matched: boolean; language?: string };
-      if (titleMatchingOptions.mode === 'exact') {
-        result = titleMatchWithLang(
-          normalisedStreamTitle,
-          requestedMetadata.titles,
-          {
-            threshold: titleMatchingOptions.similarityThreshold,
-            limitTitles: 100,
-          }
+      let result: { matched: boolean; language?: string } = {
+        matched: false,
+      };
+      for (const rawTitle of titleCandidates) {
+        const streamTitle = preprocessTitle(
+          rawTitle,
+          nameHints,
+          requestedTitleStrings
         );
-      } else {
-        result = titleMatchWithLang(
-          normalisedStreamTitle,
-          requestedMetadata.titles,
-          {
-            threshold: titleMatchingOptions.similarityThreshold,
-            scorer: partial_ratio,
-            limitTitles: 100,
-          }
-        );
-      }
+        const normalisedStreamTitle = normaliseTitle(streamTitle);
+        let candidate: { matched: boolean; language?: string };
+        if (titleMatchingOptions.mode === 'exact') {
+          candidate = titleMatchWithLang(
+            normalisedStreamTitle,
+            requestedMetadata.titles,
+            {
+              threshold: titleMatchingOptions.similarityThreshold,
+              limitTitles: 100,
+            }
+          );
+        } else {
+          candidate = titleMatchWithLang(
+            normalisedStreamTitle,
+            requestedMetadata.titles,
+            {
+              threshold: titleMatchingOptions.similarityThreshold,
+              scorer: partial_ratio,
+              limitTitles: 100,
+            }
+          );
+        }
 
-      if (!result.matched) {
-        const requestedTitles = requestedMetadata.titles
-          .map((title) => title.title)
-          .filter(Boolean);
+        // Arabic/Franco variants and skeleton matching are needed for
+        // Arabic-related works, Arabic-script release names, and fallback
+        // pack/folder titles (which carry season/quality noise). Running the
+        // broader matcher on every rejected movie stream (hundreds of CAM/fake
+        // releases) adds latency to ordinary English titles.
+        const allowFallbackMatch =
+          requestedIsArabicWork ||
+          containsArabic(rawTitle) ||
+          rawTitle !== parsedTitle;
         if (
-          requestedTitles.length &&
-          titleMatches(requestedTitles, streamTitle)
+          !candidate.matched &&
+          allowFallbackMatch &&
+          requestedMatchTitles.length &&
+          titleMatches(requestedMatchTitles, streamTitle)
         ) {
           const matchedTitle = requestedMetadata.titles.find(
             (title) => title.title && titleMatches([title.title], streamTitle)
           );
-          result = {
+          candidate = {
             matched: true,
             ...(matchedTitle?.language
               ? { language: matchedTitle.language }
               : {}),
           };
+        }
+
+        if (candidate.matched) {
+          result = candidate;
+          break;
         }
       }
 

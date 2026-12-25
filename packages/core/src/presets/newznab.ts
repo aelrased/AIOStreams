@@ -443,7 +443,13 @@ export class NewznabPreset extends BuiltinAddonPreset {
       library: options.libraryAddon ?? false,
       resources: options.resources || undefined,
       mediaTypes: options.mediaTypes || [],
-      timeout: options.timeout || this.METADATA.TIMEOUT,
+      // Stored configurations created before the slow-indexer fix still carry
+      // the old 7s timeout, which aborts NZB Atlas' ~10s title fallback. Keep
+      // the minimum needed by that fallback while honouring larger values.
+      timeout: Math.max(
+        options.timeout || 0,
+        Number(this.METADATA.TIMEOUT) || 30000
+      ),
       preset: {
         id: '',
         type: this.METADATA.ID,

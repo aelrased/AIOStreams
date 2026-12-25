@@ -10,6 +10,7 @@ import {
   arabicNormalized,
   containsArabic,
   francoVariants,
+  latinTransliterationVariants,
   parseReleaseTiming,
   timingMatches,
   titleMatches,
@@ -229,13 +230,12 @@ describe('Arabic title helpers', () => {
     const noFetch = async () => undefined;
     const result = await enrichArabicTitles(
       {
-        title: 'Lie',
+        title: 'الكذبة',
         titles: [
-          { title: 'Lie', language: 'en' },
-          { title: 'Yalan', language: 'tr' },
           { title: 'الكذبة', language: 'ar' },
+          { title: 'Lie', language: 'en' },
         ],
-        originalLanguage: 'tr',
+        originalLanguage: 'ar',
         year: 2024,
       },
       { fetchPage: noFetch }
@@ -244,6 +244,28 @@ describe('Arabic title helpers', () => {
     assert.ok(result.arabicTitles.some((title) => /k|y/i.test(title)));
     assert.ok(result.aliases.some((alias) => containsArabic(alias.title)));
     assert.ok(result.aliases.some((alias) => !containsArabic(alias.title)));
+  });
+
+  it('skips Arabic enrichment for clearly foreign works with an Arabic translation', async () => {
+    const result = await enrichArabicTitles(
+      {
+        title: 'Inception',
+        titles: [
+          { title: 'Inception', language: 'en' },
+          { title: 'بداية', language: 'ar' },
+        ],
+        originalLanguage: 'en',
+        country: 'US',
+        year: 2010,
+      },
+      {
+        fetchPage: async () => {
+          throw new Error('foreign works must not trigger elCinema requests');
+        },
+      }
+    );
+    assert.deepEqual(result.aliases, []);
+    assert.deepEqual(result.arabicTitles, []);
   });
 
   it('uses public TMDB titles for no-key Arabic works', async () => {
@@ -322,6 +344,126 @@ describe('Arabic title helpers', () => {
     assert.ok(
       queries.some((query) => query.includes('الحلقة 3')),
       JSON.stringify(queries)
+    );
+  });
+
+  it('generates common Latin transliteration variants for Arabic titles', () => {
+    const lower = (values: string[]) =>
+      values.map((value) => value.toLowerCase());
+    assert.ok(lower(latinTransliterationVariants('Al-Heiba')).includes('al-hayba'));
+    assert.ok(lower(latinTransliterationVariants('Al-Heiba')).includes('al-haiba'));
+    assert.ok(
+      lower(latinTransliterationVariants('Abo Al Arousa')).includes(
+        'abu el arousa'
+      )
+    );
+    assert.ok(
+      lower(latinTransliterationVariants('Abu El 3arosa')).includes(
+        'abu el arousa'
+      )
+    );
+  });
+
+  it('queries Arabic and transliterated Atlas spellings for Al Hayba and Abu El Arousa', () => {
+    const addon = new QueryAddon();
+
+    const abuId = IdParser.parse('tt12323772:1:1', 'series');
+    assert.ok(abuId);
+    const abuQueries = addon
+      .queries(
+        abuId,
+        {
+          primaryTitle: 'Father of the Bride',
+          titles: [
+            'Father of the Bride',
+            'Abo Al Arousa',
+            'Abu El 3arosa',
+            'أبو العروسة',
+          ],
+          titlesWithLang: [
+            { title: 'Father of the Bride', language: 'en' },
+            { title: 'أبو العروسة', language: 'ar' },
+          ],
+          arabicTitles: [
+            'Abo Al Arousa',
+            'Abu El 3arosa',
+            'ابو العروسه',
+            'أبو العروسة',
+            'Abu Al Arousa',
+            'Abu El Arousa',
+            'Abu Al Aroussa',
+            'Abu El Aroussa',
+          ],
+          year: 2017,
+          originalLanguage: 'ar',
+        },
+        { titleLanguages: ['default'] }
+      )
+      .map((query) => query.toLowerCase());
+    assert.ok(
+      abuQueries.some(
+        (query) =>
+          query.includes('أبو العروسة') || query.includes('ابو العروسه')
+      ),
+      JSON.stringify(abuQueries)
+    );
+    assert.ok(
+      abuQueries.includes('abu el arousa s01e01'),
+      JSON.stringify(abuQueries)
+    );
+    assert.ok(
+      abuQueries.includes('abu al arousa s01e01'),
+      JSON.stringify(abuQueries)
+    );
+
+    const haybaId = IdParser.parse('tt7035576:1:1', 'series');
+    assert.ok(haybaId);
+    const haybaQueries = addon
+      .queries(
+        haybaId,
+        {
+          primaryTitle: 'Al Hayba',
+          titles: ['Al Hayba', 'Al-Heiba', 'الهيبة'],
+          titlesWithLang: [
+            { title: 'Al Hayba', language: 'en' },
+            { title: 'الهيبة', language: 'ar' },
+          ],
+          arabicTitles: [
+            'Al-Heiba',
+            'Al Hayba',
+            'الهيبه',
+            'الهيبة',
+            'El-Heiba',
+            'Al-Hayba',
+            'El-Hayba',
+            'Al-Haiba',
+          ],
+          year: 2017,
+          originalLanguage: 'ar',
+        },
+        { titleLanguages: ['default'] }
+      )
+      .map((query) => query.toLowerCase());
+    assert.ok(
+      haybaQueries.includes('al heiba s01e01'),
+      JSON.stringify(haybaQueries)
+    );
+    assert.ok(
+      haybaQueries.includes('al hayba s01e01'),
+      JSON.stringify(haybaQueries)
+    );
+    assert.ok(
+      haybaQueries.some((query) => query.includes('الحلقة 1')),
+      JSON.stringify(haybaQueries)
+    );
+    assert.ok(
+      haybaQueries.some(
+        (query) =>
+          query.includes('al haiba') ||
+          query.includes('al-haiba') ||
+          query.includes('el hayba')
+      ),
+      JSON.stringify(haybaQueries)
     );
   });
 
@@ -412,6 +554,155 @@ describe('Arabic title helpers', () => {
       );
       assert.ok(result.arabicTitles.some((title) => containsArabic(title)));
       assert.ok(result.aliases.some((alias) => alias.title === 'فيلم تجريبي'));
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('uses the local elCinema index before waiting on a slow TMDB titles lookup', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'aios-elcinema-fast-'));
+    const file = join(dir, 'index.json');
+    await writeFile(
+      file,
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            id: '2100300',
+            type: 'series',
+            year: 2026,
+            ar: 'طالع نازل',
+            en: 'Talae Nazil',
+            imdbId: 'tt48434821',
+            tvdbId: 482717,
+          },
+        ],
+      })
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = file;
+    resetElcinemaIndexCache();
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'Up and Down',
+          titles: [
+            { title: 'Up and Down', language: 'en' },
+            { title: 'طالع نازل: الحب اللي كان', language: 'ar' },
+          ],
+          country: 'Egypt',
+          year: 2026,
+          type: 'series',
+          imdbId: 'tt48434821',
+          tvdbId: 482717,
+          // Simulates a stalled TMDB public titles page.
+          publicTitles: () => new Promise<string[]>(() => {}),
+        },
+        { fetchPage: async () => undefined }
+      );
+      assert.ok(result.arabicTitles.includes('طالع نازل'));
+      assert.ok(result.arabicTitles.includes('Talea Nazel'));
+      assert.ok(result.aliases.some((alias) => alias.title === 'طالع نازل'));
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('does not enrich a foreign work via a local index entry with its id', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'aios-elcinema-foreign-id-'));
+    const file = join(dir, 'index.json');
+    await writeFile(
+      file,
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            // A wrong/problematic mapping: the foreign series' IMDb id points
+            // at an unrelated Arabic title in the local catalogue.
+            id: '2028581',
+            type: 'series',
+            ar: 'الفخ',
+            imdbId: 'tt9813792',
+          },
+        ],
+      })
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = file;
+    resetElcinemaIndexCache();
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'FROM',
+          titles: [
+            { title: 'FROM', language: 'en' },
+            { title: 'من', language: 'ar' },
+            { title: 'الفخ', language: 'ar' },
+          ],
+          originalLanguage: 'en',
+          country: 'US',
+          year: 2022,
+          type: 'series',
+          imdbId: 'tt9813792',
+        },
+        {
+          fetchPage: async () => {
+            throw new Error('foreign works must not trigger elCinema requests');
+          },
+        }
+      );
+      assert.deepEqual(result.aliases, []);
+      assert.deepEqual(result.arabicTitles, []);
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('ignores English-only local elCinema entries for foreign works', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'aios-elcinema-foreign-'));
+    const file = join(dir, 'index.json');
+    await writeFile(
+      file,
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            id: '778',
+            type: 'movie',
+            year: 2019,
+            en: 'John Wick: Chapter 3 - Parabellum',
+            imdbId: 'tt6146586',
+          },
+        ],
+      })
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = file;
+    resetElcinemaIndexCache();
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'John Wick: Chapter 3 - Parabellum',
+          titles: [
+            { title: 'John Wick: Chapter 3 - Parabellum', language: 'en' },
+          ],
+          year: 2019,
+          type: 'movie',
+          imdbId: 'tt6146586',
+        },
+        { fetchPage: async () => undefined }
+      );
+      assert.deepEqual(result.aliases, []);
+      assert.deepEqual(result.arabicTitles, []);
     } finally {
       if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
       else process.env.ELCINEMA_INDEX_FILE = previous;

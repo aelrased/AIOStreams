@@ -436,13 +436,20 @@ export abstract class BaseNabAddon<
     const out = [...queries];
     const seen = new Set(out.map((query) => query.toLowerCase()));
     const episode = Number(parsedId.episode);
-    for (const raw of [
-      ...(metadata.arabicTitles ?? []),
-      ...(metadata.titles ?? []),
-    ]) {
-      if (!containsArabic(raw)) continue;
-      const title = cleanTitle(raw);
-      if (!title) continue;
+    // Prefer the shortest Arabic title: the full title often carries a subtitle
+    // (`طالع نازل: الحب اللي كان`) while indexers name episodes with the short
+    // title (`طالع نازل الحلقة 3`).
+    const arabicTitles = [
+      ...new Set([
+        ...(metadata.arabicTitles ?? []),
+        ...(metadata.titles ?? []),
+      ]),
+    ]
+      .filter((raw) => containsArabic(raw))
+      .map((raw) => cleanTitle(raw))
+      .filter(Boolean)
+      .sort((a, b) => a.length - b.length);
+    for (const title of arabicTitles) {
       const query = `${title} الحلقة ${episode}`;
       const key = query.toLowerCase();
       if (seen.has(key)) continue;
@@ -465,7 +472,11 @@ export abstract class BaseNabAddon<
     const arabicEpisode = `الحلقة ${Number(parsedId.episode)}`;
     const priority = (query: string) => {
       const lower = query.toLowerCase();
-      return lower.includes(exact) || query.includes(arabicEpisode) ? 0 : 1;
+      const isExact = lower.includes(exact);
+      const isArabicEpisode = query.includes(arabicEpisode);
+      if (isArabicEpisode) return 0;
+      if (isExact) return 1;
+      return 2;
     };
     return queries
       .map((query, index) => ({ query, index }))

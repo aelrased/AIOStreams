@@ -340,6 +340,77 @@ export function variants(title: string): string[] {
 }
 
 /**
+ * Common Latin transliteration spelling variants for search: transliterators swap
+ * `ae`/`ea`/`e` and `i`/`e` (`Talae Nazil` ↔ `Talea Nazel`, `Tale' Nazel`).
+ * Matching already ignores vowels via the consonant skeleton; these variants are
+ * for indexers whose text search is literal.
+ */
+export function latinTransliterationVariants(value: string): string[] {
+  const base = value.trim();
+  if (!base || containsArabic(base)) return [];
+  const consonantI = /([bcdfghjklmnpqrstvwxyz])i([bcdfghjklmnpqrstvwxyz])/gi;
+  const swapArticle = (text: string) =>
+    text.replace(/\b(al|el)\b/gi, (match) => {
+      const lower = match.toLowerCase();
+      const swap = lower === 'al' ? 'el' : 'al';
+      return match[0] === match[0].toUpperCase()
+        ? swap[0]!.toUpperCase() + swap.slice(1)
+        : swap;
+    });
+  const normalizeStructure = (text: string) =>
+    text
+      // Arabic chat-alphabet digits are often used for ع/ء/ح/ق etc.
+      .replace(/[235679]/g, '')
+      // Word-final o/u transliteration (`Abo` ↔ `Abu`).
+      .replace(/([bcdfghjklmnpqrstvwxyz])o\b/gi, '$1u')
+      // A short `o` in Arabic transliteration often stands for `ou`.
+      .replace(/([bcdfghjklmnpqrstvwxyz])o([bcdfghjklmnpqrstvwxyz])/gi, '$1ou$2');
+  const doubleS = (text: string) =>
+    text.replace(/([aeiou])s([aeiou])/gi, '$1ss$2');
+  const vowelModes: Array<(text: string) => string> = [
+    (text) =>
+      text
+        .replace(consonantI, '$1e$2')
+        .replace(/ae/gi, 'ea'),
+    (text) =>
+      text
+        .replace(consonantI, '$1e$2')
+        .replace(/ae/gi, 'e'),
+    (text) => text.replace(/ei|ey/gi, 'ay'),
+    (text) => text.replace(/ei|ey/gi, 'ai'),
+    (text) => text.replace(/ae/gi, 'ea'),
+    (text) => text.replace(/ae/gi, 'e'),
+    (text) => text.replace(consonantI, '$1e$2'),
+  ];
+
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const push = (candidate: string) => {
+    const trimmed = candidate.replace(/\s+/g, ' ').trim();
+    const key = trimmed.toLowerCase();
+    if (trimmed && !seen.has(key)) {
+      seen.add(key);
+      out.push(trimmed);
+    }
+  };
+  push(base);
+  const structured = normalizeStructure(base);
+  const forms = new Set<string>();
+  for (const mode of vowelModes) {
+    const variant = mode(structured);
+    forms.add(variant);
+    forms.add(swapArticle(variant));
+    forms.add(doubleS(variant));
+    forms.add(doubleS(swapArticle(variant)));
+  }
+  forms.add(swapArticle(structured));
+  forms.add(doubleS(structured));
+  forms.add(doubleS(swapArticle(structured)));
+  for (const form of forms) push(form);
+  return out.slice(0, 10);
+}
+
+/**
  * Extra search spellings of an original-language title with an appended translated subtitle
  * (`Kuma - The Other Wife` → also `Kuma`, `Leyla: Hayat...` → also `Leyla`).
  */

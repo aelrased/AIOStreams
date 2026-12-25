@@ -506,6 +506,8 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
       titles = [metadata.primaryTitle];
     }
 
+    let baseTitles = [...titles];
+
     // Arabic title search: include Franco/elCinema/Arabic aliases with the default
     // title selection so Arabic releases are found alongside the English primary title.
     const arabicSearchEnabled =
@@ -518,31 +520,65 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
         titleLangs.includes('ar'))
     ) {
       const seenTitles = new Set(titles.map((title) => normaliseTitle(title)));
-      const extraLimit = Math.max(4, appConfig.builtins.scrape.titleLimit ?? 3);
-      let added = 0;
+      // Keep the extra query fan-out bounded: every extra title multiplies the
+      // number of requests each scraper makes, which is the main source of
+      // search latency.
+      const extraLimit = Math.max(
+        3,
+        Math.min(5, (appConfig.builtins.scrape.titleLimit ?? 3) + 2)
+      );
+      const extras: string[] = [];
       for (const raw of metadata.arabicTitles) {
-        if (added >= extraLimit) break;
         const cleaned = cleanTitle(raw);
         const norm = normaliseTitle(cleaned);
-        if (!cleaned || seenTitles.has(norm)) continue;
+        if (!cleaned || seenTitles.has(norm) || extras.includes(cleaned)) {
+          continue;
+        }
+        // Latin chat-alphabet spellings (`Abu El 3arosa`) are covered by their
+        // normalized transliteration variants; don't spend a query slot on them.
+        if (!containsArabic(cleaned) && /[235679]/.test(cleaned)) continue;
         seenTitles.add(norm);
-        titles.push(cleaned);
-        added++;
+        extras.push(cleaned);
       }
+      // Always keep the shortest Arabic-script spelling alongside the Latin
+      // transliterations: Arabic trackers name releases in Arabic, while some
+      // indexers use a Latin transliteration (`طالع نازل` / `Talea Nazel`).
+      const arabicExtras = extras
+        .filter((title) => containsArabic(title))
+        .sort((a, b) => a.length - b.length);
+      const latinExtras = extras
+        .filter((title) => !containsArabic(title))
+        .sort((a, b) => a.length - b.length);
+      const selectedExtras: string[] = [];
+      if (arabicExtras[0]) selectedExtras.push(arabicExtras[0]);
+      for (const title of latinExtras) {
+        if (selectedExtras.length >= extraLimit) break;
+        selectedExtras.push(title);
+      }
+      for (const title of arabicExtras.slice(1)) {
+        if (selectedExtras.length >= extraLimit) break;
+        selectedExtras.push(title);
+      }
+      for (const title of latinExtras) {
+        if (selectedExtras.length >= extraLimit) break;
+        if (!selectedExtras.includes(title)) selectedExtras.push(title);
+      }
+      titles.push(...selectedExtras);
     }
 
     // Drop non-Latin-script titles from queries (Arabic titles stay when Arabic search is on)
     if (appConfig.builtins.scrape.latinQueriesOnly) {
-      const latin = titles.filter(isPredominantlyLatin);
-      const arabic = arabicSearchEnabled
-        ? titles.filter((title) => containsArabic(title))
-        : [];
-      if (latin.length > 0 || arabic.length > 0) {
-        titles = [
-          ...latin,
-          ...arabic.filter((title) => !latin.includes(title)),
-        ];
-      }
+      const pruneTitles = (list: string[]) => {
+        const latin = list.filter(isPredominantlyLatin);
+        const arabic = arabicSearchEnabled
+          ? list.filter((title) => containsArabic(title))
+          : [];
+        return latin.length > 0 || arabic.length > 0
+          ? [...latin, ...arabic.filter((title) => !latin.includes(title))]
+          : list;
+      };
+      titles = pruneTitles(titles);
+      baseTitles = pruneTitles(baseTitles);
     }
 
     const titlePlaceholder = '<___title___>';
@@ -597,6 +633,9 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
           }
         }
       }
+      const baseSeriesTitles = variantTitles.length
+        ? [...baseTitles, ...variantTitles]
+        : baseTitles;
       const seriesTitles = variantTitles.length
         ? [...titles, ...variantTitles]
         : titles;
@@ -612,7 +651,7 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
       ) {
         addQuery(
           `${titlePlaceholder} S${parsedId.season!.toString().padStart(2, '0')}`,
-          seriesTitles
+          baseSeriesTitles
         );
       }
       if (metadata.absoluteEpisode) {
@@ -620,7 +659,7 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
           metadata.isAnime
             ? `${titlePlaceholder} ${metadata.absoluteEpisode!.toString().padStart(2, '0')}`
             : `${titlePlaceholder} E${metadata.absoluteEpisode!.toString().padStart(2, '0')}`,
-          seriesTitles
+          baseSeriesTitles
         );
       } else if (parsedId.episode && !parsedId.season) {
         addQuery(
@@ -637,7 +676,7 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
       ) {
         addQuery(
           `${titlePlaceholder} ${metadata.relativeAbsoluteEpisode!.toString().padStart(2, '0')}`,
-          seriesTitles
+          baseSeriesTitles
         );
       }
       if (parsedId.season && parsedId.episode && !continuousAbsolute) {

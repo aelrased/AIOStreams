@@ -5,6 +5,7 @@ import {
   francoVariants,
   isArabicCountry,
   isArabicLanguage,
+  latinTransliterationVariants,
   normalizeDigits,
   originalTitleForms,
 } from '../parser/arabic.js';
@@ -18,9 +19,13 @@ import type { MediaType } from './merge.js';
 import type { MetadataTitle } from './utils.js';
 
 const PUBLIC_TITLES_CACHE_TTL = 6 * 60 * 60;
+const PUBLIC_TITLES_FAILURE_TTL = 10 * 60;
 const publicTitlesCache = Cache.getInstance<string, string[]>(
   'arabic:tmdb-public-titles'
 );
+
+/** Upper bound on how long Arabic enrichment may delay metadata resolution. */
+export const ARABIC_ENRICHMENT_TIMEOUT_MS = 2000;
 
 const HTML_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -55,6 +60,8 @@ function decodeHtmlEntities(value: string): string {
 export function parseTmdbPublicTitles(page: string): string[] {
   const out: string[] = [];
   const skip = new Set(['title', 'language', 'region', 'iso 639-1']);
+  const noise =
+    /^(?:netflix|prime video|disney\+?|hbo max|apple tv\+?|shahid|osn|watch it|yango)\s+title$/i;
   for (const match of page.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)) {
     const text = decodeHtmlEntities(
       String(match[1] ?? '').replace(/<[^>]+>/g, ' ')
@@ -65,6 +72,7 @@ export function parseTmdbPublicTitles(page: string): string[] {
       !text ||
       text.length > 180 ||
       skip.has(text.toLowerCase()) ||
+      noise.test(text) ||
       !/[\p{L}]/u.test(text) ||
       !/[a-z\u0600-\u06ff]/i.test(text)
     )
@@ -87,21 +95,32 @@ export async function tmdbPublicTitles(options: {
   const key = `${kind}:${id}:${language.toLowerCase()}`;
   const cached = await publicTitlesCache.get(key);
   if (cached) return cached;
+  const remember = async (titles: string[]) => {
+    try {
+      await publicTitlesCache.set(
+        key,
+        titles,
+        titles.length ? PUBLIC_TITLES_CACHE_TTL : PUBLIC_TITLES_FAILURE_TTL
+      );
+    } catch {
+      // The cache is optional; a failed write must not drop the titles.
+    }
+    return titles;
+  };
   try {
     const response = await makeRequest(
       `https://www.themoviedb.org/${kind}/${id}/titles?language=${encodeURIComponent(language)}`,
       {
-        timeout: 6000,
+        timeout: 3000,
         headers: { accept: 'text/html', 'user-agent': 'AIOStreams/1.0' },
       }
     );
     const titles = response.ok
       ? parseTmdbPublicTitles(await response.text())
       : [];
-    await publicTitlesCache.set(key, titles, PUBLIC_TITLES_CACHE_TTL);
-    return titles;
+    return await remember(titles);
   } catch {
-    return [];
+    return await remember([]);
   }
 }
 
@@ -166,24 +185,41 @@ export async function enrichArabicTitles(
     (ARAB_COUNTRIES.has(input.country.toUpperCase()) ||
       isArabicCountry(input.country))
   );
+  const originalLanguage = input.originalLanguage?.trim().toLowerCase();
+  const arabicLanguage =
+    originalLanguage === 'ar' ||
+    originalLanguage === 'ara' ||
+    isArabicLanguage(input.originalLanguage);
+  const title = input.title || existing[0] || '';
+  // A TMDB translation in Arabic does not make a foreign work Arabic: every
+  // popular foreign title has an Arabic translation there. Only works that are
+  // actually Arabic (original language, country, primary title, or a local
+  // elCinema entry when metadata omitted both) get Arabic search enrichment.
+  const metadataRelevant =
+    arabicLanguage || countryRelevant || containsArabic(title);
+  const explicitlyForeign =
+    (Boolean(input.originalLanguage) && !arabicLanguage) ||
+    (Boolean(input.country) && !countryRelevant);
   const localLookup = {
     ...(input.year !== undefined ? { year: input.year } : {}),
     ...(input.type ? { type: input.type } : {}),
     ...(input.imdbId ? { imdbId: input.imdbId } : {}),
     ...(input.tvdbId !== undefined ? { tvdbId: input.tvdbId } : {}),
   };
-  const metadataRelevant =
-    arabicExisting.length > 0 ||
-    input.originalLanguage?.toLowerCase() === 'ar' ||
-    input.originalLanguage?.toLowerCase() === 'ara' ||
-    isArabicLanguage(input.originalLanguage) ||
-    countryRelevant;
-  // A direct hit in the local elCinema catalogue is enough to enrich even when the
-  // metadata source omitted the work's language and country (common for Cinemeta).
-  const localMatch = metadataRelevant
-    ? undefined
-    : await localElcinemaWork(input.title || existing[0] || '', localLookup);
-  if (!metadataRelevant && !localMatch) {
+  // A direct hit in the local elCinema catalogue is enough to enrich an Arabic
+  // work whose metadata source omitted language and country (common for
+  // Cinemeta), but it must resolve to a work that actually has an Arabic name.
+  // Only use it when metadata gives no explicit origin: a foreign work often has
+  // translated titles that collide with unrelated entries in the Arabic
+  // catalogue (or an index id mapping error), and must not get Arabic aliases.
+  // Look it up first: it is an O(1) in-memory hit and avoids waiting on remote
+  // TMDB/elCinema calls before the Arabic title is available for search.
+  const localEligible =
+    !metadataRelevant && !explicitlyForeign && !containsArabic(title);
+  const localWork = localEligible
+    ? await localElcinemaWork(title, localLookup).catch(() => undefined)
+    : undefined;
+  if (!metadataRelevant && !localWork?.ar) {
     return { aliases: [], arabicTitles: [] };
   }
 
@@ -191,10 +227,30 @@ export async function enrichArabicTitles(
   const extraArabic: string[] = [];
   const franco: string[] = [];
 
-  const publicTitles =
-    typeof input.publicTitles === 'function'
-      ? await input.publicTitles().catch(() => [] as string[])
-      : (input.publicTitles ?? []);
+  if (localWork) {
+    const queryKey = title.trim().toLowerCase();
+    if (localWork.en && localWork.en.trim().toLowerCase() !== queryKey) {
+      push(latinNames, localWork.en);
+    }
+    if (localWork.ar && localWork.ar.trim().toLowerCase() !== queryKey) {
+      push(extraArabic, localWork.ar);
+    }
+  }
+  const localHasArabic = Boolean(localWork?.ar);
+
+  let publicTitles: string[];
+  if (typeof input.publicTitles === 'function') {
+    // No-key profiles fall back to scraping TMDB's public titles page. The
+    // local catalogue gives the Arabic spelling instantly, but TMDB often has
+    // the Latin transliteration indexers use (`Tale' Nazel` / `Talea Nazel`),
+    // so still wait briefly; the lookup keeps running and caches on timeout.
+    publicTitles = await withTitlesTimeout(
+      input.publicTitles().catch(() => []),
+      900
+    );
+  } else {
+    publicTitles = input.publicTitles ?? [];
+  }
   for (const title of publicTitles) {
     const trimmed = title.trim();
     if (!trimmed) continue;
@@ -212,13 +268,20 @@ export async function enrichArabicTitles(
 
   // Public TMDB aliases sometimes contain only Latin names; still ask elCinema when no
   // Arabic spelling was returned instead of skipping it merely because the list was non-empty.
+  const hasElcinemaInfo = Boolean(localWork && (localWork.ar || localWork.en));
   const publicHasArabic = publicTitles.some((title) => containsArabic(title));
-  if (!publicHasArabic) {
-    for (const title of arabicExisting.slice(0, 2)) {
-      const found = await elcinemaNames(title, lookupOptions);
-      for (const name of found) {
-        if (containsArabic(name)) push(extraArabic, name);
-        else push(latinNames, name);
+  if (!publicHasArabic && !hasElcinemaInfo) {
+    if (arabicExisting.length > 0) {
+      const foundSets = await Promise.all(
+        arabicExisting
+          .slice(0, 2)
+          .map((title) => elcinemaNames(title, lookupOptions))
+      );
+      for (const found of foundSets) {
+        for (const name of found) {
+          if (containsArabic(name)) push(extraArabic, name);
+          else push(latinNames, name);
+        }
       }
     }
 
@@ -287,10 +350,24 @@ export async function enrichArabicTitles(
       }
     }
   }
-  for (const title of extraArabic) pushSearch(arabicNormalized(title));
+  for (const title of extraArabic) {
+    pushSearch(arabicNormalized(title));
+    pushSearch(title);
+    for (const form of originalTitleForms(title)) {
+      pushSearch(arabicNormalized(form));
+    }
+  }
   for (const title of arabicExisting) {
     pushSearch(arabicNormalized(title));
     pushSearch(title);
+    for (const form of originalTitleForms(title)) {
+      pushSearch(arabicNormalized(form));
+    }
+  }
+  for (const name of latinNames) {
+    for (const form of latinTransliterationVariants(name).slice(1)) {
+      pushSearch(form);
+    }
   }
   for (const name of franco) pushSearch(name);
   for (const title of input.titles) {
@@ -298,6 +375,28 @@ export async function enrichArabicTitles(
   }
 
   return { aliases, arabicTitles };
+}
+
+/** Wait at most `ms` for a title-list lookup; a late result is not used here. */
+function withTitlesTimeout(
+  promise: Promise<string[]>,
+  ms: number
+): Promise<string[]> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: string[]) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish([]), ms);
+    timer.unref?.();
+    promise.then(
+      (value) => finish(value),
+      () => finish([])
+    );
+  });
 }
 
 function unique(values: string[]): string[] {

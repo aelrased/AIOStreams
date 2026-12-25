@@ -31,7 +31,7 @@ import {
   titleMatch,
 } from '../parser/utils.js';
 import { normaliseCountryCode } from '../utils/countries.js';
-import { titleMatches } from '../parser/arabic.js';
+import { containsArabic, titleMatches } from '../parser/arabic.js';
 import { partial_ratio } from 'fuzzball';
 import { ParsedResult } from '@aiostreams/release-parser';
 import { parseTorrentTitleCached } from '../parser/title.js';
@@ -406,6 +406,14 @@ export const isTitleWrong = (
       )
     ) {
       return false;
+    }
+    // The broader Arabic/Franco matcher only applies to Arabic-related titles;
+    // for other titles a failed fuzzy match is final.
+    if (
+      !containsArabic(parsed.title) &&
+      !metadata.titles.some((title) => containsArabic(title))
+    ) {
+      return true;
     }
     return !titleMatches(metadata.titles, parsed.title);
   }
