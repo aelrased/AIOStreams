@@ -134,6 +134,7 @@ export interface ParseValue {
     upscaled: boolean;
     hasChapters: boolean;
     network: string | null;
+    platform: string | null;
     site: string | null;
     container: string | null;
     extension: string | null;
@@ -769,6 +770,7 @@ export abstract class BaseFormatter {
         upscaled: stream.parsedFile?.upscaled ?? false,
         hasChapters: stream.parsedFile?.hasChapters ?? false,
         network: stream.parsedFile?.network || null,
+        platform: stream.parsedFile?.platform || null,
         site: stream.parsedFile?.site || null,
         container: stream.parsedFile?.container || null,
         extension: stream.parsedFile?.extension || null,

@@ -40,6 +40,7 @@ type PARSE_REGEX = {
     'Unknown' | 'Original'
   >;
   encodes: Omit<Record<(typeof constants.ENCODES)[number], RegExp>, 'Unknown'>;
+  platforms: Record<string, RegExp>;
 };
 
 export const PARSE_REGEX: PARSE_REGEX = {
@@ -82,6 +83,24 @@ export const PARSE_REGEX: PARSE_REGEX = {
     TS: createRegex('telesync|ts|hd[ .\\-_]?ts|pdvd|predvd(rip)?'),
     TC: createRegex('telecine|tc|hd[ .\\-_]?tc'),
     SCR: createRegex('((dvd|bd|web|hd)?[ .\\-_]?)?(scr(eener)?)'),
+  },
+  platforms: {
+    Shahid: createRegex('shahid|شاهد'),
+    Yango: createRegex('yango|يانجو'),
+    'Watch It': createRegex('watch[ .\\-_]?it|ويتش[ .\\-_]?ات|ويتشات'),
+    OSN: createRegex('osn(?:\\+)?'),
+    STARZPLAY: createRegex('starz(?:[ .\\-_]?play)?'),
+    TOD: createRegex('tod[ .\\-_]?tv|todtv'),
+    Netflix: createRegex('netflix|nf'),
+    'Prime Video': createRegex(
+      'amzn|amazon[ .\\-_]?prime|prime[ .\\-_]?video'
+    ),
+    'Disney+': createRegex('dsnp|disney(?:[ .\\-_]?(?:plus|\\+))?'),
+    'Apple TV+': createRegex('atvp|apple[ .\\-_]?tv(?:[ .\\-_]?plus|\\+)?'),
+    'HBO Max': createRegex('hbo[ .\\-_]?max|hmax'),
+    'Paramount+': createRegex('pmtp|paramount(?:[ .\\-_]?(?:plus|\\+))?'),
+    Hulu: createRegex('hulu'),
+    Peacock: createRegex('peacock'),
   },
   visualTags: {
     '10bit': createRegex('10[ .\\-_]?bit|hi10p?'),

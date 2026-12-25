@@ -42,10 +42,8 @@ export function containsArabic(value: string): boolean {
   return false;
 }
 
-/**
- * Arabic normalization: no diacritics/tatweel, unified hamzas, `ى→ي`, `ة→ه`, spaces collapsed.
- */
-export function arabicNormalized(value: string): string {
+/** Removes Arabic diacritics, Qur'anic marks and tatweel without changing letters. */
+function stripArabicMarks(value: string): string {
   let out = '';
   for (const char of value) {
     const code = char.codePointAt(0) ?? 0;
@@ -57,8 +55,23 @@ export function arabicNormalized(value: string): string {
     ) {
       continue;
     }
-    if (char === 'ؤ' || char === 'أ' || char === 'إ' || char === 'ٱ')
+    out += char;
+  }
+  return out;
+}
+
+/**
+ * Arabic normalization: no diacritics/tatweel, all hamza forms folded (`أ إ آ ٱ→ا`, `ؤ→و`,
+ * `ئ→ي`, standalone `ء` dropped), `ى→ي`, `ة→ه`, spaces collapsed.
+ */
+export function arabicNormalized(value: string): string {
+  let out = '';
+  for (const char of stripArabicMarks(value)) {
+    if (char === 'أ' || char === 'إ' || char === 'آ' || char === 'ٱ')
       out += 'ا';
+    else if (char === 'ؤ') out += 'و';
+    else if (char === 'ئ') out += 'ي';
+    else if (char === 'ء') continue;
     else if (char === 'ى') out += 'ي';
     else if (char === 'ة') out += 'ه';
     else out += char;
@@ -161,7 +174,9 @@ function francoChar(char: string): string | undefined {
  */
 export function francoVariants(value: string): string[] {
   if (!containsArabic(value)) return [];
-  const cleaned = arabicNormalized(value);
+  // Keep the original hamza carriers (ؤ→u, ئ→i, أ/إ/آ and ة/ى) for transliteration; the
+  // search normalization folds them, but Franco spelling needs the letter they stand for.
+  const cleaned = stripArabicMarks(value).replace(/ٱ/g, 'ا');
   let hadArticle = false;
   let body = cleaned;
   if (cleaned.startsWith('ال')) {
@@ -514,6 +529,19 @@ const AUDIO_QUALIFIERS = new Set([
   'subtitle',
   'subtitles',
   'audio',
+  // Arabic language/dub/subtitle qualifiers (stored normalised: ة→ه، ى→ي، أ→ا).
+  'عربي',
+  'عربيه',
+  'بالعربيه',
+  'مدبلج',
+  'مدبلجه',
+  'دبلجه',
+  'مترجم',
+  'مترجمه',
+  'ترجمه',
+  'كامل',
+  'كامله',
+  'اونلاين',
 ]);
 
 const RELEASE_PREFIX_WORDS = new Set([
@@ -555,10 +583,65 @@ function releaseTitleTokens(value: string): string[] {
   return out;
 }
 
+/** Drops the Arabic definite article (`ال`) when at least two letters remain. */
+function stripArabicArticle(token: string): string {
+  return /^ال(?=.{2,})/u.test(token) ? token.slice(2) : token;
+}
+
+function arabicContentTokens(value: string): string[] {
+  const tokens = titleWordTokens(arabicNormalized(value))
+    .map(stripArabicArticle)
+    .filter(Boolean);
+  if (tokens.length && RELEASE_PREFIX_WORDS.has(tokens[0]!)) tokens.shift();
+  return tokens;
+}
+
+/** Every token in `needed` has a distinct match in `pool` (order does not matter). */
+function arabicTokenCovers(
+  needed: readonly string[],
+  pool: readonly string[]
+): boolean {
+  if (!needed.length || pool.length < needed.length) return false;
+  const remaining = [...pool];
+  for (const token of needed) {
+    const index = remaining.findIndex((candidate) =>
+      fuzzyToken(token, candidate)
+    );
+    if (index < 0) return false;
+    remaining.splice(index, 1);
+  }
+  return true;
+}
+
 /**
- * Whether a release name can be the searched title: exact plain match with any spelling, or a
+ * Fallback for Arabic-script release names: all title words present in any order, ignoring the
+ * definite article. A shorter release title (main title without the tail) still matches when it
+ * has at least two words; a one-word title must be the whole release title to avoid short-title
+ * false positives.
+ */
+function arabicWordCovers(base: string, releaseTitle: string): boolean {
+  if (!containsArabic(base)) return false;
+  const wanted = arabicContentTokens(base);
+  if (!wanted.length) return false;
+  const releaseTokens = releaseTitleTokens(releaseTitle);
+  if (!containsArabic(releaseTokens.join(' '))) return false;
+  const release = releaseTokens.map(stripArabicArticle).filter(Boolean);
+  if (!release.length) return false;
+  if (wanted.length === 1) {
+    return release.length === 1 && wanted[0] === release[0];
+  }
+  if (arabicTokenCovers(wanted, release)) return true;
+  return (
+    release.length >= 2 &&
+    release.length < wanted.length &&
+    arabicTokenCovers(release, wanted)
+  );
+}
+
+/**
+ * Whether a release name can be the searched title: exact plain match with any spelling, a
  * consonant-skeleton match aligned from the start (Franco vs voweled names, packs without the
- * title's tail).
+ * title's tail), or — for Arabic script — all title words in any order.
  */
 export function titleMatches(
   bases: readonly string[],
@@ -582,7 +665,7 @@ export function titleMatches(
   const leadingTokens = releaseTitleTokens(releaseTitle);
   const leading = skeletonTokens(leadingTokens.join(' '));
   if (!leading.length) return false;
-  return expanded.some((base) => {
+  const skeletonMatched = expanded.some((base) => {
     const wanted = skeletonTokens(base);
     const rawWanted = titleWordTokens(base);
     if (!wanted.length || !rawWanted.length) return false;
@@ -606,6 +689,10 @@ export function titleMatches(
     if (rawWanted.length > 1 && leading.length > wanted.length) return false;
     return skeletonCovers(wanted, leading);
   });
+  if (skeletonMatched) return true;
+  return expanded.some(
+    (base) => containsArabic(base) && arabicWordCovers(base, releaseTitle)
+  );
 }
 
 export interface ReleaseTiming {

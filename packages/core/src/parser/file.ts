@@ -126,6 +126,7 @@ class FileParser {
       matchPattern(filename, PARSE_REGEX.resolutions);
     const quality = matchPattern(filename, PARSE_REGEX.qualities);
     const encode = matchPattern(filename, PARSE_REGEX.encodes);
+    const platform = matchPattern(filename, PARSE_REGEX.platforms);
     const audioChannels = matchMultiplePatterns(
       filename,
       PARSE_REGEX.audioChannels
@@ -181,6 +182,7 @@ class FileParser {
       audioTags,
       visualTags,
       releaseGroup,
+      platform,
       title,
       year,
       country,

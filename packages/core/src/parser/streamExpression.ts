@@ -780,6 +780,10 @@ export abstract class StreamExpressionEngine {
       'network: you must provide one or more string parameters',
       (stream) => stream.parsedFile?.network
     );
+    this.parser.functions.platform = parsedValueFilter(
+      'platform: you must provide one or more platform string parameters',
+      (stream) => stream.parsedFile?.platform
+    );
     this.parser.functions.container = parsedValueFilter(
       'container: you must provide one or more string parameters',
       (stream) => stream.parsedFile?.container
@@ -1384,9 +1388,13 @@ export abstract class StreamExpressionEngine {
                 ? stream.parsedFile.subtitles
                 : ['Unknown']
             ).map((v) => v.toLowerCase());
+          case 'platform':
+            return [
+              (stream.parsedFile?.platform || 'unknown').toLowerCase(),
+            ];
           default:
             throw new Error(
-              `perGroup: unsupported attribute '${attribute}'. Supported: resolution, quality, encode, type, service, indexer, releaseGroup, visualTag, audioTag, audioChannel, language, subtitle`
+              `perGroup: unsupported attribute '${attribute}'. Supported: resolution, quality, encode, type, service, indexer, releaseGroup, visualTag, audioTag, audioChannel, language, subtitle, platform`
             );
         }
       };

@@ -5,6 +5,7 @@ import {
   variants,
 } from '../parser/arabic.js';
 import { elcinemaNames } from '../metadata/elcinema.js';
+import { localElcinemaWork } from '../metadata/elcinema-index.js';
 
 /**
  * Resolve ids from other addons' catalogs (custom slugs, Tarboosh ids, embedded IMDb/TMDB ids)
@@ -273,6 +274,34 @@ function titleScore(wanted: string, candidate: string): number {
   return overlap ? (60 * overlap) / Math.max(qTokens.size, nTokens.size) : 0;
 }
 
+/**
+ * Resolve a title through the local elCinema catalogue before any network call. Works for
+ * Arabic, Latin and Franco titles and needs no external request; the returned id has no
+ * season/episode suffix (the caller adds it).
+ */
+async function resolveLocalElcinemaId(
+  title: string,
+  type: string
+): Promise<string | undefined> {
+  const mediaType =
+    type === 'movie' ? 'movie' : type === 'series' ? 'series' : undefined;
+  try {
+    const work = await localElcinemaWork(
+      title,
+      mediaType ? { type: mediaType } : {}
+    );
+    if (!work) return undefined;
+    if (work.imdbId) return work.imdbId;
+    if (mediaType === 'series' && work.tvdbId !== undefined) {
+      const id = `tvdb:${work.tvdbId}`;
+      if (IdParser.parse(id, type)) return id;
+    }
+  } catch {
+    // The local catalogue is optional; Cinemeta remains the fallback.
+  }
+  return undefined;
+}
+
 async function searchCinemetaId(
   title: string,
   type: string
@@ -335,8 +364,10 @@ export async function resolveCustomStreamId(
   if (!resolved) {
     const title = titleFromCustomId(base);
     if (title) {
-      const imdb = await searchCinemetaId(title, type);
-      if (imdb) resolved = `${imdb}${suffix}`;
+      const local = await resolveLocalElcinemaId(title, type);
+      const imdb = local ? undefined : await searchCinemetaId(title, type);
+      if (local) resolved = `${local}${suffix}`;
+      else if (imdb) resolved = `${imdb}${suffix}`;
     }
   }
   if (resolved && IdParser.parse(resolved, type)) {

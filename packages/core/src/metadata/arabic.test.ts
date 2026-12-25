@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import '../index.js';
 import { z } from 'zod';
 import {
+  arabicNormalized,
   containsArabic,
   francoVariants,
   parseReleaseTiming,
@@ -91,6 +92,39 @@ describe('Arabic title helpers', () => {
         [...variants(title), ...franco],
         'El.Feel.El.Azraq.2014.1080p.WEB-DL'
       )
+    );
+  });
+
+  it('folds all Arabic hamza forms and marks for matching', () => {
+    assert.equal(arabicNormalized('آخر'), 'اخر');
+    assert.equal(arabicNormalized('مسؤول'), 'مسوول');
+    assert.equal(arabicNormalized('مسئول'), 'مسيول');
+    assert.equal(arabicNormalized('رسائل'), 'رسايل');
+    assert.equal(arabicNormalized('جزء'), 'جز');
+    assert.equal(arabicNormalized('مُسْتَشْفَى'), 'مستشفي');
+    assert.equal(arabicNormalized('مدرسة'), 'مدرسه');
+  });
+
+  it('matches Arabic title words in any order and folded hamza spellings', () => {
+    assert.ok(
+      titleMatches(['الفيل الأزرق'], 'الأزرق.الفيل.2014.1080p.WEB-DL')
+    );
+    assert.ok(
+      titleMatches(['آخر من يحبك'], 'من.يحبك.اخر.2025.1080p.WEB-DL')
+    );
+    assert.ok(titleMatches(['رسائل'], 'رسايل.2024.1080p.WEB-DL'));
+    assert.ok(titleMatches(['طالع نازل'], 'نازل.طالع.الحلقة.3.1080p'));
+    assert.ok(
+      titleMatches(['طالع نازل: الحب اللي كان'], 'نازل.طالع.2026.1080p')
+    );
+    // A missing title word or a one-word title inside a longer release must not match.
+    assert.equal(
+      titleMatches(['الفيل الأزرق'], 'الأزرق.2014.1080p.WEB-DL'),
+      false
+    );
+    assert.equal(
+      titleMatches(['الفيل'], 'الفيل.الأزرق.2014.1080p.WEB-DL'),
+      false
     );
   });
 
@@ -449,6 +483,41 @@ describe('Arabic title helpers', () => {
         prefix
       );
     }
+  });
+
+  it('detects streaming platforms from release names and bracket tags', () => {
+    assert.equal(
+      FileParser.parse(
+        'El.Gawahergy.2026.1080p.SHAHID.WEB-DL.AAC2.0.H.264-GROUP.mkv'
+      ).platform,
+      'Shahid'
+    );
+    assert.equal(
+      FileParser.parse(
+        '[Yango].Series.Name.S01E01.1080p.WEB-DL.H.264-GROUP.mkv'
+      ).platform,
+      'Yango'
+    );
+    assert.equal(
+      FileParser.parse('Film.Name.2025.1080p.WATCHIT.WEB-DL').platform,
+      'Watch It'
+    );
+    assert.equal(
+      FileParser.parse('Film.Name.2025.1080p.OSN.WEB-DL').platform,
+      'OSN'
+    );
+    assert.equal(
+      FileParser.parse('Film.Name.2025.1080p.NF.WEB-DL').platform,
+      'Netflix'
+    );
+    assert.equal(
+      FileParser.parse('Film.Name.2025.1080p.AMZN.WEB-DL').platform,
+      'Prime Video'
+    );
+    assert.equal(
+      FileParser.parse('Film.Name.2025.1080p.WEB-DL.H.264-GROUP').platform,
+      undefined
+    );
   });
 
   it('detects Arabic language tags and excludes subtitle-only releases', () => {
