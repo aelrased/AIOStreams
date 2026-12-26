@@ -1,0 +1,20 @@
+# Fast update image for a small server: reuses the dependency layers from the
+# existing aiostreams-fast:base image and only replaces the built runtime files.
+FROM aiostreams-fast:base
+
+WORKDIR /app
+
+RUN rm -rf packages/core/dist packages/server/dist packages/frontend/dist packages/web/dist resources
+
+COPY packages/core/dist ./packages/core/dist
+COPY packages/server/dist ./packages/server/dist
+COPY packages/frontend/dist ./packages/frontend/dist
+COPY packages/web/dist ./packages/web/dist
+COPY packages/server/src/static ./packages/server/dist/static
+COPY resources ./resources
+COPY scripts ./scripts
+COPY .quantum-elcinema-index.json ./
+
+ENV PORT=3000
+EXPOSE 3000
+CMD ["node", "packages/server/dist/server.js"]

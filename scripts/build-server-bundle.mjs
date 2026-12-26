@@ -97,6 +97,7 @@ const files = [
 for (const file of files) copyRequired(file, stage);
 copyRequired('patches', stage);
 copyRequired('Dockerfile.server', stage);
+copyRequired('Dockerfile.overlay', stage);
 cpSync(join(stage, 'Dockerfile.server'), join(stage, 'Dockerfile'));
 rmSync(join(stage, 'Dockerfile.server'));
 
