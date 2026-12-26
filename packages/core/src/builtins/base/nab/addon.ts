@@ -347,8 +347,9 @@ export abstract class BaseNabAddon<
         });
         const fallbackQueries = this.prioritizeFallbackQueries(
           parsedId,
+          metadata,
           this.withArabicEpisodeQueries(parsedId, metadata, builtQueries)
-        ).slice(0, 12);
+        ).slice(0, 4);
         if (fallbackQueries.length > 0) {
           const fallbackBase: Record<string, string> = { extended: '1' };
           if (queryParams.limit) fallbackBase.limit = queryParams.limit;
@@ -461,6 +462,7 @@ export abstract class BaseNabAddon<
 
   private prioritizeFallbackQueries(
     parsedId: ParsedId,
+    metadata: SearchMetadata,
     queries: string[]
   ): string[] {
     if (parsedId.mediaType !== 'series' || !parsedId.episode) return queries;
@@ -470,22 +472,62 @@ export abstract class BaseNabAddon<
       : undefined;
     const exact = season ? `s${season}e${episode}` : `e${episode}`;
     const arabicEpisode = `الحلقة ${Number(parsedId.episode)}`;
-    const priority = (query: string) => {
-      const lower = query.toLowerCase();
-      const isExact = lower.includes(exact);
-      const isArabicEpisode = query.includes(arabicEpisode);
-      if (isArabicEpisode) return 0;
-      if (isExact) return 1;
-      return 2;
+    const primary = metadata.primaryTitle
+      ? cleanTitle(metadata.primaryTitle).toLowerCase()
+      : undefined;
+
+    // Every extra title multiplies requests to a title-based indexer, and slow
+    // indexers (e.g. NZB Atlas) queue concurrent queries. Keep only the four
+    // most useful fallback spellings: the primary title, up to two Latin
+    // transliterations, and the shortest Arabic episode query.
+    const indexed = queries.map((query, index) => ({ query, index }));
+    const titleLength = (query: string) => query.length;
+    const isExact = (query: string) =>
+      query.toLowerCase().endsWith(` ${exact}`);
+    const isArabicEpisode = (query: string) => query.includes(arabicEpisode);
+    const isArabic = (query: string) => containsArabic(query);
+    const isPrimary = (query: string) =>
+      Boolean(primary && query.toLowerCase().startsWith(`${primary} `));
+
+    const ordered = [...indexed].sort((left, right) => {
+      const rank = (query: string) => {
+        if (isPrimary(query) && isExact(query)) return 0;
+        if (isExact(query) && !isArabic(query)) return 1;
+        if (isArabicEpisode(query)) return 2;
+        if (isExact(query)) return 3;
+        return 4;
+      };
+      const rankDiff = rank(left.query) - rank(right.query);
+      if (rankDiff !== 0) return rankDiff;
+      const lengthDiff = titleLength(left.query) - titleLength(right.query);
+      if (lengthDiff !== 0) return lengthDiff;
+      return left.index - right.index;
+    });
+    // Ensure the useful classes are represented even when the primary title
+    // itself is Arabic or one class is absent: primary spelling, two Latin
+    // transliterations (transliterators swap `ae`/`ea` and `i`/`e`), and an
+    // Arabic episode spelling.
+    const selected: string[] = [];
+    const push = (query: string | undefined) => {
+      if (query && !selected.includes(query)) selected.push(query);
     };
-    return queries
-      .map((query, index) => ({ query, index }))
-      .sort(
-        (left, right) =>
-          priority(left.query) - priority(right.query) ||
-          left.index - right.index
-      )
-      .map(({ query }) => query);
+    const latinExact = ordered.filter(
+      ({ query }) => isExact(query) && !isArabic(query)
+    );
+    push(
+      latinExact.find(({ query }) => isPrimary(query))?.query ??
+        latinExact[0]?.query
+    );
+    for (const { query } of latinExact) {
+      if (selected.length >= 3) break;
+      push(query);
+    }
+    push(
+      ordered.find(({ query }) => isArabicEpisode(query))?.query ??
+        ordered.find(({ query }) => isExact(query) && isArabic(query))?.query
+    );
+    for (const { query } of ordered) push(query);
+    return selected;
   }
 
   private async firstRelevantQueries(

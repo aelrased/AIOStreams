@@ -107,12 +107,8 @@ describe('Arabic title helpers', () => {
   });
 
   it('matches Arabic title words in any order and folded hamza spellings', () => {
-    assert.ok(
-      titleMatches(['الفيل الأزرق'], 'الأزرق.الفيل.2014.1080p.WEB-DL')
-    );
-    assert.ok(
-      titleMatches(['آخر من يحبك'], 'من.يحبك.اخر.2025.1080p.WEB-DL')
-    );
+    assert.ok(titleMatches(['الفيل الأزرق'], 'الأزرق.الفيل.2014.1080p.WEB-DL'));
+    assert.ok(titleMatches(['آخر من يحبك'], 'من.يحبك.اخر.2025.1080p.WEB-DL'));
     assert.ok(titleMatches(['رسائل'], 'رسايل.2024.1080p.WEB-DL'));
     assert.ok(titleMatches(['طالع نازل'], 'نازل.طالع.الحلقة.3.1080p'));
     assert.ok(
@@ -350,8 +346,12 @@ describe('Arabic title helpers', () => {
   it('generates common Latin transliteration variants for Arabic titles', () => {
     const lower = (values: string[]) =>
       values.map((value) => value.toLowerCase());
-    assert.ok(lower(latinTransliterationVariants('Al-Heiba')).includes('al-hayba'));
-    assert.ok(lower(latinTransliterationVariants('Al-Heiba')).includes('al-haiba'));
+    assert.ok(
+      lower(latinTransliterationVariants('Al-Heiba')).includes('al-hayba')
+    );
+    assert.ok(
+      lower(latinTransliterationVariants('Al-Heiba')).includes('al-haiba')
+    );
     assert.ok(
       lower(latinTransliterationVariants('Abo Al Arousa')).includes(
         'abu el arousa'
@@ -606,6 +606,100 @@ describe('Arabic title helpers', () => {
       assert.ok(result.arabicTitles.includes('طالع نازل'));
       assert.ok(result.arabicTitles.includes('Talea Nazel'));
       assert.ok(result.aliases.some((alias) => alias.title === 'طالع نازل'));
+    } finally {
+      if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
+      else process.env.ELCINEMA_INDEX_FILE = previous;
+      resetElcinemaIndexCache();
+    }
+  });
+
+  it('queries short Latin transliterations for an Arabic series when TMDB has Arabic titles', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'aios-elcinema-atlas-'));
+    const file = join(dir, 'index.json');
+    await writeFile(
+      file,
+      JSON.stringify({
+        v: 1,
+        updatedAt: 1,
+        works: [
+          {
+            id: '2100300',
+            type: 'series',
+            year: 2026,
+            ar: 'طالع نازل',
+            en: 'Talae Nazil',
+            imdbId: 'tt48434821',
+            tvdbId: 482717,
+          },
+        ],
+      })
+    );
+    const previous = process.env.ELCINEMA_INDEX_FILE;
+    process.env.ELCINEMA_INDEX_FILE = file;
+    resetElcinemaIndexCache();
+    try {
+      const result = await enrichArabicTitles(
+        {
+          title: 'Up and Down',
+          titles: [
+            { title: 'Up and Down', language: 'en' },
+            {
+              title: "Tale' Nazel: El Hob Elli Kan",
+              language: 'ar',
+            },
+            { title: 'طالع نازل: الحب اللي كان', language: 'ar' },
+            { title: 'طالع نازل', language: 'ar' },
+          ],
+          country: 'Egypt',
+          originalLanguage: 'ar',
+          year: 2026,
+          type: 'series',
+          imdbId: 'tt48434821',
+          tvdbId: 482717,
+          publicTitles: [
+            "Tale' Nazel: El Hob Elli Kan",
+            'طالع نازل: الحب اللي كان',
+          ],
+        },
+        { fetchPage: async () => undefined }
+      );
+      assert.ok(result.arabicTitles.includes('Talae Nazil'));
+      assert.ok(result.arabicTitles.includes('Talea Nazel'));
+
+      const id = IdParser.parse('tt48434821:1:3', 'series')!;
+      const queries = new QueryAddon()
+        .queries(
+          id,
+          {
+            primaryTitle: 'Up and Down',
+            titles: [
+              'Up and Down',
+              'Talae Nazil',
+              'طالع نازل: الحب اللي كان',
+              'طالع نازل',
+            ],
+            titlesWithLang: [
+              { title: 'Up and Down', language: 'en' },
+              { title: 'Talae Nazil', language: 'en' },
+              { title: 'طالع نازل', language: 'ar' },
+            ],
+            arabicTitles: result.arabicTitles,
+            year: 2026,
+            country: 'Egypt',
+            originalLanguage: 'ar',
+            imdbId: 'tt48434821',
+          },
+          { titleLanguages: ['default'] }
+        )
+        .map((query) => query.toLowerCase());
+      assert.ok(
+        queries.includes('talea nazel s01e03'),
+        JSON.stringify(queries)
+      );
+      assert.ok(
+        queries.includes('talae nazil s01e03'),
+        JSON.stringify(queries)
+      );
     } finally {
       if (previous === undefined) delete process.env.ELCINEMA_INDEX_FILE;
       else process.env.ELCINEMA_INDEX_FILE = previous;

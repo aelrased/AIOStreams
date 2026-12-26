@@ -216,7 +216,16 @@ export async function enrichArabicTitles(
   // TMDB/elCinema calls before the Arabic title is available for search.
   const localEligible =
     !metadataRelevant && !explicitlyForeign && !containsArabic(title);
-  const localWork = localEligible
+  // Works already known to be Arabic (country/language/script) still benefit
+  // from the catalogue's short Latin transliteration: metadata providers often
+  // name the work only descriptively ("Up and Down"), while indexers list it
+  // under the transliterated title (`Talae Nazil` / `Talea Nazel`). A foreign
+  // work with an explicit non-Arabic origin stays excluded so a bad id mapping
+  // cannot pull in an unrelated local entry.
+  const localLookupEligible = metadataRelevant
+    ? !explicitlyForeign
+    : localEligible;
+  const localWork = localLookupEligible
     ? await localElcinemaWork(title, localLookup).catch(() => undefined)
     : undefined;
   if (!metadataRelevant && !localWork?.ar) {
@@ -237,6 +246,21 @@ export async function enrichArabicTitles(
     }
   }
   const localHasArabic = Boolean(localWork?.ar);
+
+  // Other Latin titles already present in metadata (e.g. an IMDb/TVDB alias)
+  // are often the exact transliteration indexers use, so keep them as primary
+  // search spellings ahead of longer localized titles.
+  for (const entry of input.titles) {
+    const existingTitle = entry.title?.trim();
+    if (
+      !existingTitle ||
+      containsArabic(existingTitle) ||
+      existingTitle.toLowerCase() === title.trim().toLowerCase()
+    ) {
+      continue;
+    }
+    push(latinNames, existingTitle);
+  }
 
   let publicTitles: string[];
   if (typeof input.publicTitles === 'function') {
