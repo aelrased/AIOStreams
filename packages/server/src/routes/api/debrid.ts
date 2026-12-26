@@ -7,8 +7,10 @@ import {
   DebridError,
   decodeFallbackKey,
   decodeFileInfo,
+  decodeEasynewsNntpToken,
   describeChainItem,
   getPlayChain,
+  openEasynewsNntpByteStream,
   parsePlaybackUrl,
   resolvePlaybackTarget,
   resolveExternalTarget,
@@ -32,6 +34,7 @@ import {
 import { corsMiddleware } from '../../middlewares/cors.js';
 import { loginRateLimiter } from '../../middlewares/ratelimit.js';
 import { createResponse } from '../../utils/responses.js';
+import { serveRangeStream } from '../../utils/range-stream.js';
 const router: Router = Router();
 const logger = createLogger('server');
 
@@ -45,6 +48,69 @@ router.use((req: Request, res: Response, next: NextFunction) => {
     next();
   }
 });
+
+const EasynewsStreamParamsSchema = z.object({
+  token: z.string(),
+  filename: z.string(),
+});
+
+/**
+ * On-demand Easynews NNTP byte stream for NZB Atlas releases that are not in
+ * Easynews' web search index. The encrypted token carries the visitor's
+ * Easynews account and the NZB URL; segments are fetched while the player
+ * reads and nothing is written to disk.
+ */
+router.get(
+  '/easynews-stream/:token/:filename',
+  async (req: Request, res: Response, next: NextFunction) => {
+    const parsed = EasynewsStreamParamsSchema.safeParse(req.params);
+    if (!parsed.success) {
+      next(
+        new APIError(
+          constants.ErrorCode.BAD_REQUEST,
+          undefined,
+          'Invalid Easynews stream parameters'
+        )
+      );
+      return;
+    }
+    const token = decodeEasynewsNntpToken(parsed.data.token);
+    if (!token) {
+      next(
+        new APIError(
+          constants.ErrorCode.BAD_REQUEST,
+          undefined,
+          'Invalid Easynews stream token'
+        )
+      );
+      return;
+    }
+    try {
+      await serveRangeStream(req, res, {
+        open: (range, signal) =>
+          openEasynewsNntpByteStream(token, range, signal),
+      });
+    } catch (error) {
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
+      logger.warn(
+        {
+          err: error instanceof Error ? error.message : String(error),
+          filename: parsed.data.filename,
+        },
+        'Easynews NNTP stream failed'
+      );
+      res.redirect(
+        307,
+        `/static/${mapDebridErrorToStaticFile(
+          error instanceof DebridError ? error.code : 'DOWNLOAD_FAILED'
+        )}`
+      );
+    }
+  }
+);
 
 interface PlaybackParams {
   encryptedStoreAuth: string;

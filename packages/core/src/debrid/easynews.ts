@@ -16,6 +16,7 @@ import {
   makeUrlLogSafe,
 } from '../utils/index.js';
 import { buildResolveKey } from './utils.js';
+import { encodeEasynewsNntpToken } from './easynews-nntp.js';
 import { NNTPServers, NNTPServersSchema } from '../db/schemas.js';
 import z from 'zod';
 
@@ -65,6 +66,32 @@ export class EasynewsService implements UsenetDebridService {
   ): Promise<string | undefined> {
     if (playbackInfo.type === 'torrent') {
       throw new Error('Unsupported operation');
+    }
+    // NZB Atlas/Newznab releases that are not in Easynews' web search index
+    // are streamed on demand through the visitor's Easynews NNTP account.
+    // Only the requested byte ranges are relayed; nothing is stored on disk.
+    if (!playbackInfo.easynewsUrl && playbackInfo.nzb) {
+      const token = encodeEasynewsNntpToken({
+        v: 1,
+        u: this.auth.username,
+        p: this.auth.password,
+        n: playbackInfo.nzb,
+        f: filename || playbackInfo.title,
+        t: playbackInfo.title,
+        ...(playbackInfo.metadata?.season !== undefined
+          ? { season: playbackInfo.metadata.season }
+          : {}),
+        ...(playbackInfo.metadata?.episode !== undefined
+          ? { episode: playbackInfo.metadata.episode }
+          : {}),
+        ...(playbackInfo.metadata?.year !== undefined
+          ? { year: playbackInfo.metadata.year }
+          : {}),
+      });
+      const baseUrl = appConfig.bootstrap.baseUrl.replace(/\/+$/, '');
+      return `${baseUrl}/api/v1/debrid/easynews-stream/${encodeURIComponent(
+        token
+      )}/${encodeURIComponent(filename || playbackInfo.title || 'video.mkv')}`;
     }
     const { result } = await DistributedLock.getInstance().withLock(
       buildResolveKey(

@@ -5,6 +5,7 @@ export * from './torbox.js';
 export * from './nzbdav.js';
 export * from './altmount.js';
 export * from './aiostreams.js';
+export * from './easynews-nntp.js';
 export * from './qbittorrent/index.js';
 
 import {
